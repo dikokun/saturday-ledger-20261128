@@ -139,8 +139,11 @@ DATE_CHECK = ("Every story on this page happened, or was first reported, on "
               "Magway school strike, Myanmar (Thu 26) \u00b7 two MSF guards "
               "killed in Gaza (Fri 27) \u00b7 Uganda's Ebola vaccine trial "
               "(Fri 27) \u00b7 Kenya's cult verdict (Fri 27) \u00b7 Spain's "
-              "election and the Davis Cup final (Sun 29). Markets were "
-              "closed on Saturday: no closing prices are shown.")
+              "election and the Davis Cup final (Sun 29). Also checked: "
+              "the Nizhyn factory strike was Friday afternoon \u2014 its toll "
+              "was only confirmed on Saturday, so it is not counted as a "
+              "Saturday strike. Markets were closed on Saturday: no "
+              "closing prices are shown.")
 
 FOOTER = ("HOW SURE \u2014 OFFICIAL: an authority's own word or count \u00b7 "
           "CONFIRMED: a wire or two sources \u00b7 REPORTED: one named "

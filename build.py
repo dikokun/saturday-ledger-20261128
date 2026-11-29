@@ -256,9 +256,9 @@ def render():
     # map
     mx, mwdt = MAPX, W - M - MAPX
     d.text((mx, ay), "WHERE IT HAPPENED", font=F(F_SANS_B, 10), fill=INK)
-    d.text((mx, ay + 12), "pins = pictured stories 1\u201313",
+    d.text((mx + 124, ay + 1), "pins = stories 1\u201313",
            font=F(F_SANS, 8.5), fill=GRAY)
-    draw_map(d, mx, ay + 26, mwdt, 88)
+    draw_map(d, mx, ay + 14, mwdt, 100)
     ly = ay + 122
     d.text((mx, ly), "1 Asadabad \u00b7 2 Taipei \u00b7 3 Kyiv \u00b7 4 Moe Bye \u00b7 5 Melbourne",
            font=F(F_SANS, 8), fill=(60, 64, 72))
@@ -325,10 +325,10 @@ def draw_map(d, x, y, w, h):
         while lat < 76:
             if any(_inpoly(lon, lat, p) for p in CONTINENTS):
                 px, py = proj(lon, lat)
-                d.ellipse([px - 1.1, py - 1.1, px + 1.1, py + 1.1],
+                d.ellipse([px - 1.3, py - 1.3, px + 1.3, py + 1.3],
                           fill=(120, 140, 128))
-            lat += 3.2
-        lon += 3.6
+            lat += 2.7
+        lon += 3.0
     for num, (lon, lat) in slate.PINS.items():
         px, py = proj(lon, lat)
         d.ellipse([px - 6.5, py - 6.5, px + 6.5, py + 6.5], fill=CRIMSON)
