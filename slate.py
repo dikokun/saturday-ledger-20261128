@@ -9,16 +9,17 @@
 # days' stories are named in DATE_CHECK as exclusions, never as the day's.
 
 TOP_LEFT = "THE LONGITUDE \u2014 ONE DAY, EVERY TIME ZONE"
-TOP_RIGHT = "40 STORIES \u00b7 9 REGIONS \u00b7 21 FIELDS \u00b7 ALL FROM SATURDAY 28 NOVEMBER 2026"
+TOP_RIGHT = "40 STORIES \u00b7 11 REGIONS \u00b7 21 FIELDS \u00b7 ALL FROM SATURDAY 28 NOVEMBER 2026"
 TITLE = "Saturday 28 November 2026"
 KICKER = ("A blast beside an Afghan school kills 10 \u00b7 Taiwan and Victoria vote "
           "\u00b7 Russia claims 1,246 drones downed")
 
-REGIONS = [("EUROPE", 12, "#274b8f"), ("EAST ASIA", 4, "#b02a30"),
-           ("S. & C. ASIA", 3, "#8a6d1f"), ("SE ASIA", 3, "#1e7a46"),
-           ("MIDDLE EAST", 5, "#7a4a21"), ("AFRICA", 4, "#5b3a8a"),
-           ("AMERICAS", 7, "#1f6f8f"), ("OCEANIA", 1, "#c2540a"),
-           ("WORLD", 1, "#444444")]
+REGIONS = [("EUROPE", 10, "#274b8f"), ("RUS/UKR", 3, "#8f2733"),
+           ("EAST ASIA", 3, "#b02a30"), ("S. & C. ASIA", 3, "#8a6d1f"),
+           ("SE ASIA", 3, "#1e7a46"), ("MIDDLE EAST", 5, "#7a4a21"),
+           ("AFRICA", 4, "#5b3a8a"), ("N. AMERICA", 5, "#1f6f8f"),
+           ("LATIN AM.", 2, "#6a8f1f"), ("OCEANIA", 1, "#c2540a"),
+           ("SPACE", 1, "#333a66")]
 
 STATS = [("10 dead", "KUNAR BLAST \u2014 110 MORE HURT"),
          ("1,246", "DRONES RUSSIA CLAIMS DOWNED"),
@@ -48,7 +49,7 @@ HEROES = [
      "Election Commission \u00b7 CNA, AP",
      "The nuclear-free era ends by referendum."),
     ("kyiv", 3, "KYIV, UKRAINE", "CLAIM", "1,246 DOWNED \u2014 MOSCOW'S CLAIM",
-     "EUROPE \u00b7 WAR", "Russia Claims 1,246 Drones Downed",
+     "RUS/UKR \u00b7 WAR", "Russia Claims 1,246 Drones Downed",
      "Moscow calls it a near-record night; the figure is unverified. Kyiv "
      "says it stopped 141 of 162 incoming drones.",
      "Defence ministries \u00b7 AP, Reuters",
@@ -82,7 +83,7 @@ MIDS = [
      "Lion oil project.",
      "Reuters \u00b7 UN News"),
     ("blackfriday", 9, "NEW YORK, US", "CONFIRMED", "RECORD $13.1BN ONLINE",
-     "AMERICAS \u00b7 BUSINESS", "Black Friday Spend Hits $13.1bn",
+     "N. AMERICA \u00b7 BUSINESS", "Black Friday Spend Hits $13.1bn",
      "Adobe counts Friday's online takings up 11.1% to a record, "
      "reported Saturday.",
      "Adobe Analytics \u00b7 Reuters"),
@@ -92,12 +93,12 @@ MIDS = [
      "found, 41 on one boat.",
      "Coast Guard \u00b7 Reuters"),
     ("macys", 11, "NEW YORK, US", "CONFIRMED", "100TH PARADE MARCHES",
-     "AMERICAS \u00b7 CULTURE", "Macy's 100th Parade Marches Late",
+     "N. AMERICA \u00b7 CULTURE", "Macy's 100th Parade Marches Late",
      "Steps off Saturday after Thursday's storm forced the first "
      "postponement ever.",
      "Macy's \u00b7 AP"),
     ("montevideo", 12, "MONTEVIDEO, URUGUAY", "CONFIRMED", "SOSA SCORES THE WINNER",
-     "AMERICAS \u00b7 SPORT", "Palmeiras Win the Libertadores",
+     "LATIN AM. \u00b7 SPORT", "Palmeiras Win the Libertadores",
      "Sosa scores as Palmeiras beat Estudiantes in the final in "
      "Montevideo.",
      "CONMEBOL"),
@@ -111,7 +112,7 @@ MIDS = [
 # ALSO briefs: (number, place lead, full explanation, source)
 BRIEFS = [
     (14, "Gulf of Aden", "gunmen boarded a ship, then left; the crew were safe.", "UKMTO", "MIDDLE EAST"),
-    (15, "Novoshakhtinsk", "Ukraine says drones hit a Russian oil refinery.", "Al Jazeera", "EUROPE"),
+    (15, "Novoshakhtinsk", "Ukraine says drones hit a Russian oil refinery.", "Al Jazeera", "RUS/UKR"),
     (16, "Tirana", "a student protest turned violent; police fired tear gas at crowds.", "Reuters", "EUROPE"),
     (17, "Stockholm", "Saab won a \u20ac450m order for radars for Ukraine.", "Reuters", "EUROPE"),
     (18, "Brussels", "the EU delayed its hybrid CO2 rule for cars.", "Reuters", "EUROPE"),
@@ -125,18 +126,18 @@ BRIEFS = [
     (26, "Savar", "garment workers went back after days of unrest over pay.", "TBS", "S. & C. ASIA"),
     (27, "Donghae", "President Lee broke ground on a large AI data hub.", "Yonhap", "EAST ASIA"),
     (28, "Tokyo", "Malinin won the NHK Trophy, into the Grand Prix Final.", "Japan Times", "EAST ASIA"),
-    (29, "Kamchatka", "magnitude 6.7 quake offshore; no damage reported.", "USGS", "EAST ASIA"),
+    (29, "Kamchatka", "magnitude 6.7 quake offshore; no damage reported.", "USGS", "RUS/UKR"),
     (30, "Dili", "Timor-Leste marked 51 years of independence.", "Presidency", "SE ASIA"),
-    (31, "World Cup", "Canada beat Panama to reach the Women's World Cup.", "AP", "AMERICAS"),
-    (32, "Columbus", "Ohio State routed Michigan 45\u20130, a rivalry-record margin.", "AP", "AMERICAS"),
-    (33, "Piura", "rivers burst their banks as floods hit Peru and Ecuador.", "AP", "AMERICAS"),
-    (34, "Philadelphia", "Union beat New England 1\u20130 to level their playoff series.", "AP", "AMERICAS"),
+    (31, "World Cup", "Canada beat Panama to reach the Women's World Cup.", "AP", "N. AMERICA"),
+    (32, "Columbus", "Ohio State routed Michigan 45\u20130, a rivalry-record margin.", "AP", "N. AMERICA"),
+    (33, "Piura", "rivers burst their banks as floods hit Peru and Ecuador.", "AP", "LATIN AM."),
+    (34, "Philadelphia", "Union beat New England 1\u20130 to level their playoff series.", "AP", "N. AMERICA"),
     (35, "Mrauk-U", "air strikes hit a market and homes, killing at least 19.", "AFP", "SE ASIA"),
     (36, "Milan", "Inter thrashed Genoa 4\u20130 at San Siro.", "AFP", "EUROPE"),
     (37, "Bologna", "Spain beat Britain 2\u20130 to reach the Davis Cup final.", "Reuters", "EUROPE"),
     (38, "Madrid", "Alav\u00e9s stunned Real Madrid 2\u20131; Bellingham was sent off.", "Reuters", "EUROPE"),
     (39, "Ipswich", "Ipswich twice fought back to draw 2\u20132 with Aston Villa.", "Sky Sports", "EUROPE"),
-    (40, "Space", "telescope imaged a black-hole jet bending toward Earth.", "Phys.org", "WORLD"),
+    (40, "Space", "telescope imaged a black-hole jet bending toward Earth.", "Phys.org", "SPACE"),
 ]
 
 DATE_CHECK = ("Every story here happened, or was first reported, on "

@@ -236,13 +236,16 @@ def render():
         for j, ln in enumerate(hl):
             d.text((hx + 7, hy + 167 + j * 17), ln, font=hf,
                    fill=(18, 22, 24))
-        df = F(F_SANS, 9)
-        dl = wrap(d, deck, df, hw - 14)
-        assert len(dl) <= 2, f"hero {num} deck wraps"
-        dy0 = hy + 167 + len(hl) * 17 + 1
-        for j, ln in enumerate(dl):
-            d.text((hx + 7, dy0 + j * 11), ln, font=df, fill=(52, 56, 64))
-        by2 = dy0 + len(dl) * 11 + 3
+        if key == "taipei":
+            by2 = hy + 167 + len(hl) * 17 + 3
+        else:
+            df = F(F_SANS, 9)
+            dl = wrap(d, deck, df, hw - 14)
+            assert len(dl) <= 2, f"hero {num} deck wraps"
+            dy0 = hy + 167 + len(hl) * 17 + 1
+            for j, ln in enumerate(dl):
+                d.text((hx + 7, dy0 + j * 11), ln, font=df, fill=(52, 56, 64))
+            by2 = dy0 + len(dl) * 11 + 3
         if key == "taipei":
             # the data graphic: 22 seat squares + referendum line
             cols = [(36, 78, 160)] * 11 + [(150, 150, 150)] + \
@@ -253,13 +256,25 @@ def render():
                 d.rectangle([gx + k * (sq + 2), by2, gx + k * (sq + 2) + sq,
                              by2 + sq], fill=c)
             gf = F(F_SANS_B, 7.5)
-            d.text((hx + 7, by2 + 12),
-                   "KMT 11 · INDEP. 1 · DPP 10 — 22 CITIES & COUNTIES",
+            d.text((hx + 7, by2 + 11),
+                   "SEATS OF 22 \u2014 KMT 11 \u00b7 INDEP. 1 \u00b7 DPP 10",
                    font=gf, fill=(52, 56, 64))
-            d.text((hx + 7, by2 + 22),
-                   "Referendum: 7,434,677 YES — the nuclear-free era ends",
+            bars = [("CHIANG (KMT)", 53.7, (36, 78, 160)),
+                    ("SHEN (DPP)", 45.7, (30, 140, 76))]
+            bf2 = F(F_SANS_B, 7)
+            bw_max = hw - 14 - 62 - 30
+            for k, (nm, pct, col) in enumerate(bars):
+                yy3 = by2 + 23 + k * 11
+                d.text((hx + 7, yy3 + 1), nm, font=bf2, fill=(52, 56, 64))
+                bx0 = hx + 7 + 62
+                d.rectangle([bx0, yy3 + 1, bx0 + bw_max * pct / 60.0,
+                             yy3 + 8], fill=col)
+                d.text((bx0 + bw_max * pct / 60.0 + 4, yy3 + 1),
+                       f"{pct}%", font=bf2, fill=(52, 56, 64))
+            d.text((hx + 7, by2 + 47),
+                   "Referendum: 7,434,677 YES \u2014 the nuclear-free era ends",
                    font=F(F_SANS, 7.5), fill=(52, 56, 64))
-            assert by2 + 32 <= hy + HH - 3, "taipei graphic overflows"
+            assert by2 + 56 <= hy + HH - 3, "taipei graphic overflows"
         else:
             wf = F(F_SANS_B, 8.5)
             d.text((hx + 7, by2), "WHY IT MATTERS — ", font=wf, fill=IRON)
@@ -310,9 +325,10 @@ def render():
               for name, _, c in slate.REGIONS}
     bf = F(F_SANS, 9.5)
     colw = 183
+    colx = [M, M + 191, 634, 825]
     for i, (num, place, text, src, region) in enumerate(slate.BRIEFS):
         col, row = divmod(i, 7)
-        x = M + col * (colw + 8)
+        x = colx[col]
         yy = by + row * 21.7
         col_rgb = regcol[region]
         cy2 = yy + 9.3
@@ -327,12 +343,12 @@ def render():
         for j, ln in enumerate(lines):
             d.text((x + 16, yy + j * 10.5), ln, font=bf, fill=(40, 42, 48))
     also_bot = by + 7 * 21.7
-    mx = 786
+    mx = 404
     d.text((mx, by - 2), "WHERE IT HAPPENED", font=F(F_SANS_B, 9.5),
            fill=TEAL_D)
     d.text((mx, by + 9), "pins = stories 1–13", font=F(F_SANS, 8),
            fill=(96, 100, 108))
-    draw_map(d, mx, by + 22, W - M - mx, 96)
+    draw_map(d, mx, by + 22, 216, 92)
     legend = ["1 Asadabad · 2 Taipei · 3 Kyiv · 4 Moe Bye · 5 Melbourne",
               "6 Jerusalem · 7 Riyadh · 8 Falklands · 9–11 New York",
               "10 Crete · 12 Montevideo · 13 Pretoria"]
