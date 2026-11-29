@@ -8,7 +8,7 @@
 # region total corrected 10 -> 9. Saturday 28 November 2026 only; other
 # days' stories are named in DATE_CHECK as exclusions, never as the day's.
 
-TOP_LEFT = "THE SATURDAY WORLD \u2014 THE WORLD IN ONE DAY"
+TOP_LEFT = "THE LONGITUDE \u2014 ONE DAY, EVERY TIME ZONE"
 TOP_RIGHT = "40 STORIES \u00b7 9 REGIONS \u00b7 21 FIELDS \u00b7 ALL FROM SATURDAY 28 NOVEMBER 2026"
 TITLE = "Saturday 28 November 2026"
 KICKER = ("A blast beside an Afghan school kills 10 \u00b7 Taiwan and Victoria vote "

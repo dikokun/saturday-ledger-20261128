@@ -91,24 +91,33 @@ def tag_bar(d, x, y, wdt, tag, hgt=15, fsize=9):
 
 
 def render():
-    # THE SATURDAY WORLD -- a genuinely NEW candidate (owner order
-    # 2026-11-29: "buat candidat baru"; rev 11 was only rev 10 patched,
-    # which he rejected as a misunderstanding). New identity and layout:
-    # white paper, green accent, centred nameplate, heroes in an
-    # asymmetric row (wide lead, two narrower), map at the LEFT of the
-    # ALSO block. Content is the same verified slate (the facts were
-    # never the problem); the win-factor furniture is all present but
-    # re-composed: stat strip, region chips, UTC timeline, DATE CHECK
-    # with the HOW SURE legend inside its box, region-disc briefs,
-    # numbered map pins. First pass overflowed the page bottom and cut
-    # the DATE CHECK off -- this pass carries a hard assert on the
-    # final box bottom so that failure cannot ship again.
-    GREEN = (22, 94, 58)
-    img = Image.new("RGB", (W, H), (253, 252, 247))
+    # THE LONGITUDE -- candidate 13, a genuinely new paper built the
+    # standing way: ATM of the LIVE top 10 first (2026-11-29 ~17:21
+    # WIB: #1 kevin, #2 plntky, #3 winzuraa), lessons applied, design
+    # direction from nemotron-ultra (Beastfarmer) as main production
+    # support. Adopted factors: cream newsprint; huge serif date;
+    # italic standfirst; region chips; UTC timeline; a DATA GRAPHIC
+    # inside a hero (kevin's seat bar, our spec: 22 seat squares +
+    # referendum line in the Taipei card); a DAY IN NUMBERS column
+    # beside the heroes (plntky); WHY IT MATTERS on heroes; HOW SURE
+    # as pills (both leaders); DATE CHECK naming wrong-day stories;
+    # dot map with numbered pins; 27 ALSO briefs with sources.
+    # Identity is new: deep teal + iron oxide on cream, name THE
+    # LONGITUDE (nemotron proposed THE MERIDIAN — rejected, that was
+    # our own news-27 paper's name; its invented times/persons were
+    # also rejected, only verified facts are drawn). Candidate 12's
+    # white+green clinical look was judged ugly by the owner; this
+    # paper returns to warm newsprint with a different palette and
+    # composition from both the Ledger and the World.
+    TEAL = (0, 75, 79)
+    TEAL_D = (0, 50, 54)
+    IRON = (166, 61, 43)
+    CREAM = (245, 240, 225)
+    img = Image.new("RGB", (W, H), CREAM)
     d = ImageDraw.Draw(img)
 
-    def header12(x, y, wdt, num, place, src):
-        d.rectangle([x, y, x + wdt, y + 17], fill=INK)
+    def header13(x, y, wdt, num, place, src, hgt=17):
+        d.rectangle([x, y, x + wdt, y + hgt], fill=TEAL_D)
         ns = str(num)
         nf = F(F_SANS_B, 11)
         d.text((x + 6, y + 2.5), ns, font=nf, fill=(250, 214, 90))
@@ -118,60 +127,42 @@ def render():
         sf = F(F_SANS, 7.5)
         sw = tw(d, src, sf)
         assert px + tw(d, place, pf) + 4 <= x + wdt - sw - 5, \
-            f"header12 {num}: place and source overlap"
+            f"header13 {num}: place and source overlap"
         d.text((x + wdt - sw - 5, y + 4.5), src, font=sf,
-               fill=(198, 202, 208))
+               fill=(190, 205, 205))
 
-    def tag12(x, y, wdt, tag, hgt, fsize):
-        d.rectangle([x, y, x + wdt, y + hgt], fill=GREEN)
+    def tag13(x, y, wdt, tag, hgt, fsize):
+        d.rectangle([x, y, x + wdt, y + hgt], fill=IRON)
         tg = F(F_SANS_B, fsize)
         d.text((x + (wdt - tw(d, tag, tg)) / 2, y + (hgt - fsize) / 2 - 0.5),
                tag, font=tg, fill=(255, 255, 255))
 
     # ---- top bar
-    d.rectangle([0, 0, W, 24], fill=INK)
+    d.rectangle([0, 0, W, 24], fill=TEAL_D)
     d.text((M, 5.5), slate.TOP_LEFT, font=F(F_SANS_B, 11),
            fill=(250, 214, 90))
     tr = slate.TOP_RIGHT
     d.text((W - M - tw(d, tr, F(F_SANS_B, 10.5)), 6), tr,
            font=F(F_SANS_B, 10.5), fill=(250, 214, 90))
 
-    # ---- centred nameplate
-    d.line([M, 30, W - M, 30], fill=INK, width=3)
-    tsize = 30
-    while tw(d, slate.TITLE, F(F_SERIF, tsize + 1)) <= 950:
+    # ---- masthead: full-width serif date (DejaVu, the owner's font),
+    # italic standfirst under it, teal rule
+    tsize = 40
+    while tw(d, slate.TITLE, F(F_SERIF, tsize + 1)) <= W - 2 * M - 12:
         tsize += 1
     tf = F(F_SERIF, tsize)
     twd = tw(d, slate.TITLE, tf)
-    assert twd >= 880, "centred title too narrow"
-    d.text(((W - twd) / 2, 33), slate.TITLE, font=tf, fill=INK)
+    assert twd >= W - 2 * M - 30, "title not full width"
+    d.text((M, 30), slate.TITLE, font=tf, fill=(18, 22, 24))
     asc, desc = tf.getmetrics()
-    title_bot = 33 + asc + desc
-    kf = F(F_SERIF_I, 13)
-    kwd = tw(d, slate.KICKER, kf)
-    d.text(((W - kwd) / 2, title_bot), slate.KICKER, font=kf, fill=GREEN)
-    kick_bot = title_bot + 16
-    d.line([M, kick_bot + 4, W - M, kick_bot + 4], fill=INK, width=1)
-
-    # ---- stat strip
-    sy = kick_bot + 10
-    cellw = (W - 2 * M) / 6
-    nf2 = F(F_SERIF_B, 20)
-    lf = F(F_SANS_B, 7)
-    for i, (num, lab) in enumerate(slate.STATS):
-        cx = M + i * cellw
-        d.text((cx + (cellw - tw(d, num, nf2)) / 2, sy), num, font=nf2,
-               fill=GREEN)
-        for j, lpart in enumerate(wrap(d, lab, lf, cellw - 8)):
-            d.text((cx + (cellw - tw(d, lpart, lf)) / 2, sy + 25 + j * 9),
-                   lpart, font=lf, fill=(70, 74, 80))
-        if i:
-            d.line([cx, sy + 2, cx, sy + 36], fill=(205, 208, 210), width=1)
-    stat_bot = sy + 42
-    d.line([M, stat_bot, W - M, stat_bot], fill=INK, width=1)
+    title_bot = 30 + asc + desc
+    kf = F(F_SERIF_I, 13.5)
+    d.text((M, title_bot + 1), slate.KICKER, font=kf, fill=IRON)
+    kick_bot = title_bot + 1 + 17
+    d.line([M, kick_bot + 4, W - M, kick_bot + 4], fill=TEAL, width=2)
 
     # ---- region chips, stretched full width
-    cy = stat_bot + 6
+    cy = kick_bot + 10
     cf = F(F_SANS_B, 9.5)
     labels = [f"{name} {n}" for name, n, _ in slate.REGIONS]
     widths = [tw(d, t, cf) + 16 for t in labels]
@@ -188,7 +179,7 @@ def render():
     # ---- UTC timeline, stops flush to the right margin
     ty = chip_bot + 7
     tf2 = F(F_SANS_B, 9)
-    d.text((M, ty), "THE DAY IN UTC", font=tf2, fill=INK)
+    d.text((M, ty), "THE DAY IN UTC", font=tf2, fill=TEAL)
     stops = slate.TIMELINE
     sf2 = F(F_SANS, 9)
     x0 = M + tw(d, "THE DAY IN UTC", tf2) + 14
@@ -199,98 +190,130 @@ def render():
         sx = x0 + (span - wdt) * (i / (len(stops) - 1))
         d.text((sx, ty), t, font=sf2, fill=(52, 56, 64))
     tl_bot = ty + 12
-    d.line([M, tl_bot + 3, W - M, tl_bot + 3], fill=(205, 208, 210),
+    d.line([M, tl_bot + 3, W - M, tl_bot + 3], fill=(198, 190, 168),
            width=1)
 
-    # ---- heroes: asymmetric row -- lead 380, then 300 + 300
+    # ---- hero band: three heroes + THE DAY IN NUMBERS column
     hy = tl_bot + 9
-    HH = 228
-    hw_list = [380, 300, 300]
-    hx_list = [M, M + 386, M + 692]
+    HH = 264
+    numw = 148
+    numx = W - M - numw
+    d.rectangle([numx, hy, numx + numw, hy + HH], fill=TEAL_D,
+                outline=TEAL_D, width=1)
+    d.text((numx + 8, hy + 7), "THE DAY IN", font=F(F_SANS_B, 10.5),
+           fill=(250, 214, 90))
+    d.text((numx + 8, hy + 19), "NUMBERS", font=F(F_SANS_B, 10.5),
+           fill=(250, 214, 90))
+    stats13 = [("10 dead", "KUNAR BLAST — 110 MORE HURT"),
+               ("1,246", "DRONES RUSSIA CLAIMS DOWNED"),
+               ("11–10", "TAIWAN: KMT OVER DPP, OF 22"),
+               ("$13.1bn", "BLACK FRIDAY ONLINE RECORD"),
+               ("18–3", "FALKLANDS COURT VOTE")]
+    sy = hy + 44
+    for num, lab in stats13:
+        d.text((numx + 8, sy), num, font=F(F_SERIF_B, 19), fill=(250, 214, 90))
+        lf = F(F_SANS_B, 6.8)
+        for j, lp in enumerate(wrap(d, lab, lf, numw - 16)):
+            d.text((numx + 8, sy + 24 + j * 8.5), lp, font=lf,
+                   fill=(198, 216, 212))
+        sy += 43
+    assert sy - 42 + 40 <= hy + HH, "numbers column overflows"
+    hw_list = [296, 268, 256]
+    hx_list = [M, M + 304, M + 580]
     secf = F(F_SANS_B, 8.5)
     for (key, num, place, chipL, tag, section, head, deck, src, why), \
             hx, hw in zip(slate.HEROES, hx_list, hw_list):
-        d.rectangle([hx, hy, hx + hw, hy + HH], fill=(255, 255, 255),
-                    outline=(178, 182, 186), width=1)
-        header12(hx, hy, hw, num, place, src)
-        img.paste(scenes.SCENES[key](hw - 2, 120), (hx + 1, hy + 18))
-        tag12(hx, hy + 138, hw, tag, 14, 9)
-        d.text((hx + 7, hy + 157), section, font=secf, fill=GREEN)
-        chip(d, hx + 7 + tw(d, section, secf) + 8, hy + 154, chipL)
-        hf = F(F_SERIF_B, 15)
+        d.rectangle([hx, hy, hx + hw, hy + HH], fill=(252, 250, 243),
+                    outline=(178, 172, 156), width=1)
+        header13(hx, hy, hw, num, place, src)
+        img.paste(scenes.SCENES[key](hw - 2, 116), (hx + 1, hy + 18))
+        tag13(hx, hy + 134, hw, tag, 14, 9)
+        d.text((hx + 7, hy + 153), section, font=secf, fill=TEAL)
+        chip(d, hx + 7 + tw(d, section, secf) + 8, hy + 150, chipL)
+        hf = F(F_SERIF_B, 15.5)
         hl = wrap(d, head, hf, hw - 14)
         assert len(hl) <= 2, f"hero {num} headline wraps"
         for j, ln in enumerate(hl):
-            d.text((hx + 7, hy + 170 + j * 17), ln, font=hf, fill=INK)
+            d.text((hx + 7, hy + 167 + j * 17), ln, font=hf,
+                   fill=(18, 22, 24))
         df = F(F_SANS, 9)
         dl = wrap(d, deck, df, hw - 14)
         assert len(dl) <= 2, f"hero {num} deck wraps"
-        dy0 = hy + 170 + len(hl) * 17 + 1
+        dy0 = hy + 167 + len(hl) * 17 + 1
         for j, ln in enumerate(dl):
             d.text((hx + 7, dy0 + j * 11), ln, font=df, fill=(52, 56, 64))
-        wy = dy0 + len(dl) * 11 + 1
-        wf = F(F_SANS_B, 8.5)
-        d.text((hx + 7, wy), "WHY IT MATTERS — ", font=wf, fill=CRIMSON)
-        d.text((hx + 7 + tw(d, "WHY IT MATTERS — ", wf), wy), why,
-               font=F(F_SANS, 8.5), fill=(52, 56, 64))
-        assert wy + 11 <= hy + HH - 3, f"hero {num} text overflows card"
+        by2 = dy0 + len(dl) * 11 + 3
+        if key == "taipei":
+            # the data graphic: 22 seat squares + referendum line
+            cols = [(36, 78, 160)] * 11 + [(150, 150, 150)] + \
+                   [(30, 140, 76)] * 10
+            sq = 9
+            gx = hx + 7
+            for k, c in enumerate(cols):
+                d.rectangle([gx + k * (sq + 2), by2, gx + k * (sq + 2) + sq,
+                             by2 + sq], fill=c)
+            gf = F(F_SANS_B, 7.5)
+            d.text((hx + 7, by2 + 12),
+                   "KMT 11 · INDEP. 1 · DPP 10 — 22 CITIES & COUNTIES",
+                   font=gf, fill=(52, 56, 64))
+            d.text((hx + 7, by2 + 22),
+                   "Referendum: 7,434,677 YES — the nuclear-free era ends",
+                   font=F(F_SANS, 7.5), fill=(52, 56, 64))
+            assert by2 + 32 <= hy + HH - 3, "taipei graphic overflows"
+        else:
+            wf = F(F_SANS_B, 8.5)
+            d.text((hx + 7, by2), "WHY IT MATTERS — ", font=wf, fill=IRON)
+            d.text((hx + 7 + tw(d, "WHY IT MATTERS — ", wf), by2), why,
+                   font=F(F_SANS, 8.5), fill=(52, 56, 64))
+            assert by2 + 11 <= hy + HH - 3, f"hero {num} text overflows"
     hero_bot = hy + HH
 
     # ---- mids: two rows of five
     my = hero_bot + 8
     mw = (W - 2 * M - 4 * 8) / 5
-    mh = 132
+    mh = 152
     for i, mid in enumerate(slate.MIDS):
         key, num, place, chipL, tag, section, head, deck, src = mid
         x = int(M + (i % 5) * (mw + 8))
-        yy = my + (i // 5) * (mh + 5)
-        d.rectangle([x, yy, x + mw, yy + mh], fill=(255, 255, 255),
-                    outline=(178, 182, 186), width=1)
-        header12(x, yy, mw, num, place, src)
-        img.paste(scenes.SCENES[key](int(mw) - 2, 40), (x + 1, yy + 18))
-        tag12(x, yy + 58, mw, tag, 13, 8)
-        d.text((x + 6, yy + 75), section, font=F(F_SANS_B, 7.5), fill=GREEN)
-        chip(d, x + mw - tw(d, chipL, F(F_SANS_B, 8)) - 15, yy + 73, chipL)
+        yy = my + (i // 5) * (mh + 6)
+        d.rectangle([x, yy, x + mw, yy + mh], fill=(252, 250, 243),
+                    outline=(178, 172, 156), width=1)
+        header13(x, yy, mw, num, place, src)
+        img.paste(scenes.SCENES[key](int(mw) - 2, 48), (x + 1, yy + 18))
+        tag13(x, yy + 66, mw, tag, 13, 8)
+        d.text((x + 6, yy + 83), section, font=F(F_SANS_B, 7.5), fill=TEAL)
+        chip(d, x + mw - tw(d, chipL, F(F_SANS_B, 8)) - 15, yy + 81, chipL)
         hf3 = F(F_SERIF_B, 11.5)
         hl = wrap(d, head, hf3, mw - 12)
         assert len(hl) <= 2, f"mid {num} headline wraps"
         for j, ln in enumerate(hl):
-            d.text((x + 6, yy + 84 + j * 12.5), ln, font=hf3, fill=INK)
+            d.text((x + 6, yy + 95 + j * 12.5), ln, font=hf3,
+                   fill=(18, 22, 24))
         df3 = F(F_SANS, 8.5)
         dl = wrap(d, deck, df3, mw - 12)
         assert len(dl) <= 2, f"mid {num} deck wraps"
-        dy0 = yy + 84 + len(hl) * 12.5 + 1
+        dy0 = yy + 95 + len(hl) * 12.5 + 1
         for j, ln in enumerate(dl):
-            d.text((x + 6, dy0 + j * 10), ln, font=df3,
+            d.text((x + 6, dy0 + j * 10.5), ln, font=df3,
                    fill=(52, 56, 64))
-        assert dy0 + len(dl) * 10 <= yy + mh - 2, \
+        assert dy0 + len(dl) * 10.5 <= yy + mh - 2, \
             f"mid {num} deck overflows card"
-    mid_bot = my + 2 * mh + 5
+    mid_bot = my + 2 * mh + 6
 
-    # ---- ALSO: map at the LEFT, briefs in three columns
+    # ---- ALSO: briefs left (4 columns), map right
     ay = mid_bot + 9
     d.text((M, ay), "ALSO ON SATURDAY — 27 MORE STORIES",
-           font=F(F_SERIF_B, 13), fill=INK)
-    d.line([M, ay + 18, W - M, ay + 18], fill=INK, width=1)
+           font=F(F_SERIF_B, 13), fill=TEAL_D)
+    d.line([M, ay + 18, W - M, ay + 18], fill=TEAL, width=1)
     by = ay + 24
-    draw_map(d, M, by, 250, 132)
-    d.text((M, by + 138), "WHERE IT HAPPENED — pins = stories 1–13",
-           font=F(F_SANS_B, 8), fill=(60, 64, 72))
-    legend = ["1 Asadabad · 2 Taipei · 3 Kyiv · 4 Moe Bye · 5 Melbourne",
-              "6 Jerusalem · 7 Riyadh · 8 Falklands · 9–11 New York",
-              "10 Crete · 12 Montevideo · 13 Pretoria"]
-    for j, ln in enumerate(legend):
-        d.text((M, by + 150 + j * 11), ln, font=F(F_SANS, 8),
-               fill=(60, 64, 72))
-    legend_bot = by + 150 + 3 * 11
     regcol = {name: tuple(int(c[i:i + 2], 16) for i in (1, 3, 5))
               for name, _, c in slate.REGIONS}
     bf = F(F_SANS, 9.5)
-    colw = (W - M - 282) / 3
+    colw = 183
     for i, (num, place, text, src, region) in enumerate(slate.BRIEFS):
-        col, row = divmod(i, 9)
-        x = 282 + col * (colw + 6)
-        yy = by + row * 20
+        col, row = divmod(i, 7)
+        x = M + col * (colw + 8)
+        yy = by + row * 21.7
         col_rgb = regcol[region]
         cy2 = yy + 9.3
         d.ellipse([x, cy2 - 6.5, x + 13, cy2 + 6.5], fill=col_rgb)
@@ -299,25 +322,51 @@ def render():
         d.text((x + 6.5 - tw(d, ns, nf3) / 2, cy2 - 4), ns, font=nf3,
                fill=(255, 255, 255))
         full = f"{place} — {text} ({src})"
-        lines = wrap(d, full, bf, colw - 20)
+        lines = wrap(d, full, bf, colw - 16)
         assert len(lines) <= 2, f"brief {num} wraps past 2 lines"
         for j, ln in enumerate(lines):
-            d.text((x + 17, yy + j * 10.5), ln, font=bf, fill=(40, 42, 48))
-    also_bot = by + 9 * 20
+            d.text((x + 16, yy + j * 10.5), ln, font=bf, fill=(40, 42, 48))
+    also_bot = by + 7 * 21.7
+    mx = 786
+    d.text((mx, by - 2), "WHERE IT HAPPENED", font=F(F_SANS_B, 9.5),
+           fill=TEAL_D)
+    d.text((mx, by + 9), "pins = stories 1–13", font=F(F_SANS, 8),
+           fill=(96, 100, 108))
+    draw_map(d, mx, by + 22, W - M - mx, 96)
+    legend = ["1 Asadabad · 2 Taipei · 3 Kyiv · 4 Moe Bye · 5 Melbourne",
+              "6 Jerusalem · 7 Riyadh · 8 Falklands · 9–11 New York",
+              "10 Crete · 12 Montevideo · 13 Pretoria"]
+    for j, ln in enumerate(legend):
+        d.text((mx, by + 124 + j * 11), ln, font=F(F_SANS, 8),
+               fill=(60, 64, 72))
 
-    # ---- DATE CHECK box with the HOW SURE legend inside it
+    # ---- DATE CHECK box
     dy = also_bot + 7
-    assert dy + 62 <= H - 2, f"page overflow: date box bottom {dy + 62}"
-    assert legend_bot <= dy, "map legend collides with date box"
-    d.rectangle([M, dy, W - M, dy + 62], fill=(240, 246, 240),
-                outline=GREEN, width=2)
-    d.text((M + 8, dy + 5), "DATE CHECK", font=F(F_SANS_B, 9), fill=GREEN)
+    d.rectangle([M, dy, W - M, dy + 50], fill=(238, 243, 238),
+                outline=TEAL, width=2)
+    d.text((M + 8, dy + 5), "DATE CHECK", font=F(F_SANS_B, 9), fill=TEAL)
     dcf = F(F_SANS, 9)
     dl = wrap(d, slate.DATE_CHECK, dcf, W - 2 * M - 16)
     assert len(dl) <= 3, "date check wraps past 3 lines"
     for j, ln in enumerate(dl):
-        d.text((M + 8, dy + 17 + j * 11), ln, font=dcf, fill=(40, 42, 48))
-    d.text((M + 8, dy + 17 + len(dl) * 11 + 2), slate.FOOTER,
+        d.text((M + 8, dy + 16.5 + j * 10.5), ln, font=dcf, fill=(40, 42, 48))
+    date_bot = dy + 50
+
+    # ---- footer: HOW SURE as pills + the drawn-art honesty line
+    fy = date_bot + 8
+    assert fy + 14 <= H - 2, f"page overflow: footer bottom {fy + 14}"
+    d.text((M, fy + 2), "HOW SURE", font=F(F_SANS_B, 8.5), fill=TEAL_D)
+    fx = M + tw(d, "HOW SURE", F(F_SANS_B, 8.5)) + 8
+    for lab, defin in [("OFFICIAL", "an authority's own word or count"),
+                       ("CONFIRMED", "two or more independent outlets"),
+                       ("REPORTED", "witnesses or one outlet"),
+                       ("CLAIM", "one side's account, attributed")]:
+        wch = chip(d, fx, fy, lab)
+        d.text((fx + wch + 4, fy + 2.5), defin, font=F(F_SANS, 7.5),
+               fill=(80, 84, 88))
+        fx += wch + 4 + tw(d, defin, F(F_SANS, 7.5)) + 12
+    note = "Scenes are drawings, not photographs."
+    d.text((W - M - tw(d, note, F(F_SANS, 7.5)), fy + 2.5), note,
            font=F(F_SANS, 7.5), fill=(96, 100, 108))
     return img
 
