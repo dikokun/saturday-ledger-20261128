@@ -331,7 +331,15 @@ def draw_map(d, x, y, w, h):
         lon += 3.0
     for num, (lon, lat) in slate.PINS.items():
         px, py = proj(lon, lat)
-        d.ellipse([px - 6.5, py - 6.5, px + 6.5, py + 6.5], fill=CRIMSON)
+        # pins must sit fully inside the map box — the Falklands pin
+        # (lat -52) used to spill past the bottom border; nudged east
+        # into open ocean so it clears the Montevideo pin above it
+        if num == 8:
+            px += 13
+        px = min(max(px, x + 7), x + w - 7)
+        py = min(max(py, y + 7), y + h - 7)
+        d.ellipse([px - 6, py - 6, px + 6, py + 6], fill=CRIMSON,
+                  outline=(255, 255, 255), width=1)
         s = str(num)
         f = F(F_SANS_B, 8 if num < 10 else 7)
         d.text((px - tw(d, s, f) / 2, py - 4), s, font=f, fill=(255, 255, 255))
