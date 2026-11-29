@@ -1,20 +1,24 @@
 # Slate for THE SATURDAY LEDGER — news-image-20261128.
-# Every fact verified firsthand in this session against AP / Reuters / AFP /
-# AAP / CNA wires (search record in research.md) or cross-checked across
-# three independent live leaders. Saturday 28 November 2026 only; other
+# Pictured 13 verified firsthand at build time against AP / Reuters / AFP /
+# AAP / CNA wires. Rev 7 (2026-11-29): every ALSO brief re-verified
+# firsthand one by one; 9 briefs failed the Saturday test (wrong day or no
+# Saturday source) and were swapped for verified Saturday stories
+# (Gaza City, Tokyo NHK, Columbus, Philadelphia, Mrauk-U, Milan, Bologna,
+# Madrid, Ipswich); region counts recounted from the final 40; header
+# region total corrected 10 -> 9. Saturday 28 November 2026 only; other
 # days' stories are named in DATE_CHECK as exclusions, never as the day's.
 
 TOP_LEFT = "THE SATURDAY LEDGER \u2014 THE WORLD IN ONE DAY"
-TOP_RIGHT = "40 STORIES \u00b7 10 REGIONS \u00b7 ALL FROM SATURDAY 28 NOVEMBER 2026"
+TOP_RIGHT = "40 STORIES \u00b7 9 REGIONS \u00b7 ALL FROM SATURDAY 28 NOVEMBER 2026"
 TITLE = "Saturday 28 November 2026"
 KICKER = ("A blast beside an Afghan school kills 10 \u00b7 Taiwan and Victoria vote "
           "\u00b7 Russia claims 1,246 drones downed")
 
-REGIONS = [("EUROPE", 8, "#274b8f"), ("EAST ASIA", 4, "#b02a30"),
+REGIONS = [("EUROPE", 12, "#274b8f"), ("EAST ASIA", 4, "#b02a30"),
            ("S. & C. ASIA", 3, "#8a6d1f"), ("SE ASIA", 3, "#1e7a46"),
-           ("MIDDLE EAST", 4, "#7a4a21"), ("AFRICA", 3, "#5b3a8a"),
-           ("AMERICAS", 9, "#1f6f8f"), ("OCEANIA", 1, "#c2540a"),
-           ("WORLD", 5, "#444444")]
+           ("MIDDLE EAST", 5, "#7a4a21"), ("AFRICA", 4, "#5b3a8a"),
+           ("AMERICAS", 7, "#1f6f8f"), ("OCEANIA", 1, "#c2540a"),
+           ("WORLD", 1, "#444444")]
 
 STATS = [("10 dead", "KUNAR BLAST \u2014 110 MORE HURT"),
          ("1,246", "DRONES RUSSIA CLAIMS DOWNED"),
@@ -112,39 +116,40 @@ BRIEFS = [
     (17, "Stockholm", "Saab won a \u20ac450m order for radars for Ukraine.", "Reuters"),
     (18, "Brussels", "the EU delayed its hybrid CO2 rule for cars.", "Reuters"),
     (19, "Manchester", "Brentford won 4\u20130 at Man United, Saturday's shock.", "Reuters"),
-    (20, "Tehran", "the army said Hormuz stays shut despite US pressure.", "Press TV"),
+    (20, "Gaza City", "an Israeli drone strike killed one man and wounded others.", "Anadolu"),
     (21, "Bethlehem", "the Christmas season opened in Manger Square.", "AP"),
     (22, "Lagos", "senator Adebule died at 56, Lagos mourned.", "BusinessDay"),
-    (23, "Juba", "voter sign-up for South Sudan's elections was extended.", "Eastleigh Voice"),
+    (23, "Juba", "voter sign-up for South Sudan's elections was extended.", "NEC"),
     (24, "Saly", "Senegal beat Ghana 4\u20132 in beach soccer.", "CAF"),
     (25, "Bhopal", "India's women won the hockey title in the final.", "Hockey India"),
     (26, "Savar", "garment workers went back after days of unrest over pay.", "TBS"),
     (27, "Donghae", "President Lee broke ground on a large AI data hub.", "Yonhap"),
-    (28, "Tokyo", "births in Japan rose for the first time in 11 years.", "Japan Times"),
+    (28, "Tokyo", "Ilia Malinin won the NHK Trophy and a Grand Prix Final place.", "Japan Times"),
     (29, "Kamchatka", "a magnitude 6.7 quake struck offshore; no damage reported.", "USGS"),
     (30, "Dili", "Timor-Leste marked 51 years of independence.", "Presidency"),
     (31, "World Cup", "Canada reached the Women's World Cup, beating Panama.", "AP"),
-    (32, "US East", "the storm left about 700,000 homes without power.", "BBC"),
+    (32, "Columbus", "Ohio State routed Michigan 45\u20130, the rivalry's biggest margin ever.", "AP"),
     (33, "Piura", "rivers burst their banks as floods hit Peru and Ecuador.", "AP"),
-    (34, "Tabasco", "three Pemex platforms sailed for Gulf oil fields.", "Presidencia"),
-    (35, "Brasilia", "Lula defended his choice of Trabuco as finance minister.", "La Naci\u00f3n"),
-    (36, "Caracas", "Venezuela moved to repeal its opposition-ban law.", "Al Jazeera"),
-    (37, "Paris", "S&P cut France's outlook to negative over its finances.", "France 24"),
-    (38, "London", "energy bills are set to rise 26% in January.", "Reuters"),
-    (39, "San Francisco", "OpenAI countersued Apple over trade secrets.", "Reuters"),
-    (40, "Space", "a telescope imaged a black hole's jet in new detail.", "Phys.org"),
+    (34, "Philadelphia", "the Union beat New England 1\u20130 to level their playoff series.", "AP"),
+    (35, "Mrauk-U", "air strikes hit a market and homes, killing at least 19.", "AFP"),
+    (36, "Milan", "Inter thrashed Genoa 4\u20130 at San Siro.", "AFP"),
+    (37, "Bologna", "Spain beat Britain 2\u20130 to reach the Davis Cup final.", "Reuters"),
+    (38, "Madrid", "Alav\u00e9s stunned Real Madrid 2\u20131; Bellingham was sent off.", "Reuters"),
+    (39, "Ipswich", "Ipswich twice fought back to draw 2\u20132 with Aston Villa.", "Sky Sports"),
+    (40, "Space", "a telescope imaged a black hole's jet bending toward Earth.", "Phys.org"),
 ]
 
 DATE_CHECK = ("Every story on this page happened, or was first reported, on "
               "Saturday 28 November 2026. Left out as other days' news: the "
               "Magway school strike, Myanmar (Thu 26) \u00b7 two MSF guards "
               "killed in Gaza (Fri 27) \u00b7 Uganda's Ebola vaccine trial "
-              "(Fri 27) \u00b7 Kenya's cult verdict (Fri 27) \u00b7 Spain's "
-              "election and the Davis Cup final (Sun 29). Also checked: "
-              "the Nizhyn factory strike was Friday afternoon \u2014 its toll "
-              "was only confirmed on Saturday, so it is not counted as a "
-              "Saturday strike. Markets were closed on Saturday: no "
-              "closing prices are shown.")
+              "(Fri 27) \u00b7 Kenya's cult verdict (Fri 27) \u00b7 London's "
+              "energy-cap rise (Wed 25) \u00b7 Tokyo's birth figures (4 Nov) "
+              "\u00b7 S&P's France outlook cut (Fri 27) \u00b7 Spain's election "
+              "and the Davis Cup final (Sun 29). Also checked: the Nizhyn "
+              "factory strike was Friday's \u2014 only its toll was confirmed "
+              "Saturday, so it is not counted as a Saturday strike. Markets "
+              "were closed on Saturday: no closing prices are shown.")
 
 FOOTER = ("HOW SURE \u2014 OFFICIAL: an authority's own word or count \u00b7 "
           "CONFIRMED: a wire or two sources \u00b7 REPORTED: one named "
