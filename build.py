@@ -246,9 +246,14 @@ def render():
             tx = colx[ci]
             ns = str(num)
             rcol = region_rgb[region]
-            d.text((tx, yy), ns, font=F(F_SANS_B, 9.5), fill=rcol)
-            tx += tw(d, ns, F(F_SANS_B, 9.5)) + 4
-            tokens = [(wd, FB, rcol) for wd in (place + " \u2014").split()]
+            # number sits in a filled circle in its region's colour,
+            # like a small map pin, on the brief's first line
+            cy = yy + 4.2
+            d.ellipse([tx, cy - 5.5, tx + 11, cy + 5.5], fill=rcol)
+            d.text((tx + 5.5, cy), ns, font=F(F_SANS_B, 8),
+                   fill=(255, 255, 255), anchor="mm")
+            tx += 15
+            tokens = [(wd, FB, INK) for wd in (place + " \u2014").split()]
             tokens += [(wd, FR, (40, 44, 52)) for wd in text.split()]
             tokens += [(f"({src})", FR, GRAY)]
             avail = colx[ci] + colw - tx
