@@ -238,14 +238,17 @@ def render():
     per = 7
     for ci in range(4):
         cols.append(slate.BRIEFS[ci * per:(ci + 1) * per])
+    region_rgb = {name: tuple(int(h[i:i + 2], 16) for i in (1, 3, 5))
+                  for name, _n, h in slate.REGIONS}
     for ci, col in enumerate(cols):
-        for ri, (num, place, text, src) in enumerate(col):
+        for ri, (num, place, text, src, region) in enumerate(col):
             yy = fy + ri * 19.6
             tx = colx[ci]
             ns = str(num)
-            d.text((tx, yy), ns, font=F(F_SANS_B, 9.5), fill=CRIMSON)
+            rcol = region_rgb[region]
+            d.text((tx, yy), ns, font=F(F_SANS_B, 9.5), fill=rcol)
             tx += tw(d, ns, F(F_SANS_B, 9.5)) + 4
-            tokens = [(wd, FB, INK) for wd in (place + " \u2014").split()]
+            tokens = [(wd, FB, rcol) for wd in (place + " \u2014").split()]
             tokens += [(wd, FR, (40, 44, 52)) for wd in text.split()]
             tokens += [(f"({src})", FR, GRAY)]
             avail = colx[ci] + colw - tx
