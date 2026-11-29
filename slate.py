@@ -25,6 +25,7 @@ STATS = [("10 dead", "KUNAR BLAST \u2014 110 MORE HURT"),
 
 TIMELINE = [("05:30", "Kunar depot blast"), ("06:19", "Drones hit Kyiv"),
             ("09:42", "Kerch bridge attacked"), ("13:15", "Kamchatka quake"),
+            ("13:30", "Macy's parade steps off"),
             ("16:20", "Taiwan count final"), ("20:00", "Libertadores final")]
 
 # scene key, number, place, chip, tag (in-art verdict bar), section, headline,

@@ -144,16 +144,28 @@ def render():
         d.text((sx + (sw - tw(d, lines[0], sf)) / 2, 176), lines[0],
                font=sf, fill=(52, 56, 64))
 
-    # ---- timeline
+    # ---- timeline (stops distributed so the row ends flush at the
+    # right margin — no dead space at the end of the line)
     y = 192
     lab = "THE DAY IN UTC"
     d.text((M, y), lab, font=F(F_SANS_B, 10), fill=CRIMSON)
-    x = M + tw(d, lab, F(F_SANS_B, 10)) + 14
+    x0 = M + tw(d, lab, F(F_SANS_B, 10)) + 14
+    stops = []
+    content = 0.0
     for t, ev in slate.TIMELINE:
+        wt = tw(d, t, F(F_SANS_B, 10))
+        we = tw(d, ev, F(F_SANS, 10))
+        stops.append((t, ev, wt, we))
+        content += wt + 4 + we
+    gap = (W - M - x0 - content) / (len(stops) - 1)
+    assert gap >= 6, f"timeline overfull: gap {gap}"
+    x = x0
+    for t, ev, wt, we in stops:
         d.text((x, y), t, font=F(F_SANS_B, 10), fill=INK)
-        x += tw(d, t, F(F_SANS_B, 10)) + 4
+        x += wt + 4
         d.text((x, y), ev, font=F(F_SANS, 10), fill=(60, 64, 72))
-        x += tw(d, ev, F(F_SANS, 10)) + 16
+        x += we + gap
+    assert abs(x - gap - (W - M)) < 1.5, f"timeline ends at {x - gap}"
     d.line([M, 210, W - M, 210], fill=INK, width=1)
 
     # ---- heroes
