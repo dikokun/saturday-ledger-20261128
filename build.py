@@ -108,33 +108,41 @@ def render():
            fill=CRIMSON)
     d.line([M, 122, W - M, 122], fill=INK, width=2)
 
-    # ---- region chips
-    x = M
+    # ---- region chips (stretched to span the full width, like the
+    # standing #1's chip row)
     y = 128
-    for name, n, col in slate.REGIONS:
-        label = f"{name} {n}"
-        f = F(F_SANS_B, 9.5)
-        wdt = tw(d, label, f) + 14
+    f = F(F_SANS_B, 9.5)
+    labels = [f"{name} {n}" for name, n, _ in slate.REGIONS]
+    nat = [tw(d, lab, f) + 14 for lab in labels]
+    gaps = 6 * (len(labels) - 1)
+    extra = (W - 2 * M - gaps - sum(nat)) / len(labels)
+    x = M
+    for (name, n, col), lab, w0 in zip(slate.REGIONS, labels, nat):
+        wdt = w0 + extra
         rgb = tuple(int(col[i:i + 2], 16) for i in (1, 3, 5))
         d.rectangle([x, y, x + wdt, y + 17], fill=rgb)
-        d.text((x + 7, y + 3.5), label, font=f, fill=(255, 255, 255))
+        d.text((x + (wdt - tw(d, lab, f)) / 2, y + 3.5), lab, font=f,
+               fill=(255, 255, 255))
         x += wdt + 6
 
-    # ---- stat strip
-    d.rectangle([M, 150, W - M, 186], fill=NAVY)
+    # ---- stat strip (light ground, big crimson numbers — the standing
+    # #1's treatment; ours was navy with small gold numbers)
+    d.rectangle([M, 150, W - M, 186], fill=(253, 250, 242))
+    d.line([M, 150, W - M, 150], fill=INK, width=1)
+    d.line([M, 186, W - M, 186], fill=INK, width=1)
     sw = (W - 2 * M) / 6
     for i, (big, small) in enumerate(slate.STATS):
         sx = M + i * sw
         if i:
-            d.line([sx, 156, sx, 180], fill=(90, 110, 150), width=1)
-        bf = F(F_SERIF_B, 19)
-        d.text((sx + (sw - tw(d, big, bf)) / 2, 152), big, font=bf,
-               fill=(250, 214, 90))
+            d.line([sx, 156, sx, 180], fill=(196, 188, 168), width=1)
+        bf = F(F_SERIF_B, 23)
+        d.text((sx + (sw - tw(d, big, bf)) / 2, 151), big, font=bf,
+               fill=CRIMSON)
         sf = F(F_SANS_B, 7.5)
         lines = wrap(d, small, sf, sw - 10)
-        for li, ln in enumerate(lines[:2]):
-            d.text((sx + (sw - tw(d, ln, sf)) / 2, 174 + li * 8), ln,
-                   font=sf, fill=(225, 230, 240))
+        assert len(lines) == 1, f"stat label wraps: {small}"
+        d.text((sx + (sw - tw(d, lines[0], sf)) / 2, 176), lines[0],
+               font=sf, fill=(52, 56, 64))
 
     # ---- timeline
     y = 192
