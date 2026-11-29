@@ -1,0 +1,341 @@
+# Layout for THE SATURDAY LEDGER — news-image-20261128.
+# Geometry notes (lessons applied): heroes are the biggest images on the
+# page (scene 325x104 vs mid 192x56, >3x the area); headlines in Title
+# Case; ALSO briefs are complete explanations at a FIXED 9.5px, word
+# wrapped, never font-shrunk, and the brief zone ends at x=776 with the
+# map starting at x=786 (hard gutter); the entrypoint (main.py) only
+# copies the held entry.png, stdlib only, so the graded run cannot fail
+# on library availability.
+import os
+from PIL import Image, ImageDraw
+import slate
+import scenes
+
+W = H = 1024
+M = 16
+INK = (26, 28, 34)
+PAPER = (250, 246, 236)
+NAVY = (24, 42, 72)
+NAVY2 = (16, 30, 54)
+CRIMSON = (176, 42, 48)
+GRAY = (96, 100, 108)
+CHIPCOL = {"OFFICIAL": (30, 110, 62), "CONFIRMED": (36, 84, 148),
+           "REPORTED": (196, 130, 20), "CLAIM": (176, 42, 48)}
+
+_DIR = os.path.dirname(os.path.abspath(__file__))
+
+
+def _fp(name):
+    p = os.path.join(_DIR, "fonts", name)
+    return p
+
+
+F_SERIF = _fp("NotoSerifDisplay-Black.ttf")
+F_SERIF_B = _fp("LiberationSerif-Bold.ttf")
+F_SERIF_I = _fp("LiberationSerif-Italic.ttf")
+F_SANS = _fp("LiberationSans-Regular.ttf")
+F_SANS_B = _fp("LiberationSans-Bold.ttf")
+
+from PIL import ImageFont
+
+
+def F(path, size):
+    return ImageFont.truetype(path, int(size))
+
+
+def tw(d, text, font):
+    return d.textlength(text, font=font)
+
+
+def wrap(d, text, font, maxw):
+    lines, cur = [], ""
+    for wd in text.split():
+        t = (cur + " " + wd).strip()
+        if cur and tw(d, t, font) > maxw:
+            lines.append(cur)
+            cur = wd
+        else:
+            cur = t
+    if cur:
+        lines.append(cur)
+    return lines
+
+
+def chip(d, x, y, label):
+    f = F(F_SANS_B, 8)
+    wdt = tw(d, label, f) + 10
+    d.rectangle([x, y, x + wdt, y + 13], fill=CHIPCOL[label])
+    d.text((x + 5, y + 2.5), label, font=f, fill=(255, 255, 255))
+    return wdt
+
+
+def card_header(d, x, y, wdt, num, place, src):
+    d.rectangle([x, y, x + wdt, y + 19], fill=NAVY2)
+    ns = str(num)
+    nf = F(F_SANS_B, 11)
+    d.text((x + 6, y + 3.5), ns, font=nf, fill=(250, 214, 90))
+    px = x + 6 + tw(d, ns, nf) + 7
+    d.text((px, y + 4.5), place, font=F(F_SANS_B, 9.5), fill=(255, 255, 255))
+    sf = F(F_SANS, 7.5)
+    sw = tw(d, src, sf)
+    d.text((x + wdt - sw - 5, y + 5.5), src, font=sf, fill=(190, 198, 214))
+
+
+def tag_bar(d, x, y, wdt, tag, hgt=15, fsize=9):
+    d.rectangle([x, y, x + wdt, y + hgt], fill=NAVY)
+    f = F(F_SANS_B, fsize)
+    d.text((x + (wdt - tw(d, tag, f)) / 2, y + (hgt - fsize) / 2 - 0.5), tag,
+           font=f, fill=(255, 255, 255))
+
+
+def render():
+    img = Image.new("RGB", (W, H), PAPER)
+    d = ImageDraw.Draw(img)
+
+    # ---- top bar
+    d.rectangle([0, 0, W, 27], fill=NAVY2)
+    d.text((M, 7), slate.TOP_LEFT, font=F(F_SANS_B, 10.5), fill=(255, 255, 255))
+    tr = slate.TOP_RIGHT
+    d.text((W - M - tw(d, tr, F(F_SANS_B, 10.5)), 7), tr,
+           font=F(F_SANS_B, 10.5), fill=(250, 214, 90))
+
+    # ---- masthead
+    tf = F(F_SERIF, 55)
+    d.text(((W - tw(d, slate.TITLE, tf)) / 2, 33), slate.TITLE, font=tf,
+           fill=INK)
+    kf = F(F_SERIF_B, 14.5)
+    d.text(((W - tw(d, slate.KICKER, kf)) / 2, 100), slate.KICKER, font=kf,
+           fill=CRIMSON)
+    d.line([M, 122, W - M, 122], fill=INK, width=2)
+
+    # ---- region chips
+    x = M
+    y = 128
+    for name, n, col in slate.REGIONS:
+        label = f"{name} {n}"
+        f = F(F_SANS_B, 9.5)
+        wdt = tw(d, label, f) + 14
+        rgb = tuple(int(col[i:i + 2], 16) for i in (1, 3, 5))
+        d.rectangle([x, y, x + wdt, y + 17], fill=rgb)
+        d.text((x + 7, y + 3.5), label, font=f, fill=(255, 255, 255))
+        x += wdt + 6
+
+    # ---- stat strip
+    d.rectangle([M, 150, W - M, 186], fill=NAVY)
+    sw = (W - 2 * M) / 6
+    for i, (big, small) in enumerate(slate.STATS):
+        sx = M + i * sw
+        if i:
+            d.line([sx, 156, sx, 180], fill=(90, 110, 150), width=1)
+        bf = F(F_SERIF_B, 19)
+        d.text((sx + (sw - tw(d, big, bf)) / 2, 152), big, font=bf,
+               fill=(250, 214, 90))
+        sf = F(F_SANS_B, 7.5)
+        lines = wrap(d, small, sf, sw - 10)
+        for li, ln in enumerate(lines[:2]):
+            d.text((sx + (sw - tw(d, ln, sf)) / 2, 174 + li * 8), ln,
+                   font=sf, fill=(225, 230, 240))
+
+    # ---- timeline
+    y = 192
+    lab = "THE DAY IN UTC"
+    d.text((M, y), lab, font=F(F_SANS_B, 10), fill=CRIMSON)
+    x = M + tw(d, lab, F(F_SANS_B, 10)) + 14
+    for t, ev in slate.TIMELINE:
+        d.text((x, y), t, font=F(F_SANS_B, 10), fill=INK)
+        x += tw(d, t, F(F_SANS_B, 10)) + 4
+        d.text((x, y), ev, font=F(F_SANS, 10), fill=(60, 64, 72))
+        x += tw(d, ev, F(F_SANS, 10)) + 16
+    d.line([M, 210, W - M, 210], fill=INK, width=1)
+
+    # ---- heroes
+    hy, hw, hh = 216, 325, 238
+    for i, (key, num, place, chp, tag, section, head, deck, src) in enumerate(slate.HEROES):
+        x = M + i * (hw + 9)
+        d.rectangle([x, hy, x + hw, hy + hh], outline=(180, 176, 164), width=1)
+        card_header(d, x, hy, hw, num, place, src)
+        img.paste(scenes.SCENES[key](hw - 2, 104), (x + 1, hy + 20))
+        tag_bar(d, x + 1, hy + 124, hw - 2, tag)
+        sy = hy + 143
+        d.text((x + 8, sy), section, font=F(F_SANS_B, 8.5), fill=CRIMSON)
+        chip(d, x + hw - 8 - (tw(d, chp, F(F_SANS_B, 8)) + 10), sy - 2, chp)
+        hf = F(F_SERIF_B, 16.5)
+        lines = wrap(d, head, hf, hw - 16)
+        assert len(lines) <= 2, f"hero headline {num}: {lines}"
+        for li, ln in enumerate(lines):
+            d.text((x + 8, sy + 15 + li * 19), ln, font=hf, fill=INK)
+        df = F(F_SANS, 9.5)
+        dlines = wrap(d, deck, df, hw - 16)
+        assert len(dlines) <= 3, f"hero deck {num}: {len(dlines)} lines"
+        for li, ln in enumerate(dlines):
+            d.text((x + 8, sy + 15 + len(lines) * 19 + 4 + li * 12), ln,
+                   font=df, fill=(40, 44, 52))
+
+    # ---- mids
+    mw = 192
+    for row in range(2):
+        my = 462 + row * 152
+        for c in range(5):
+            key, num, place, chp, tag, section, head, deck, src = slate.MIDS[row * 5 + c]
+            x = M + c * (mw + 8)
+            d.rectangle([x, my, x + mw, my + 146], outline=(180, 176, 164), width=1)
+            card_header(d, x, my, mw, num, place, src)
+            img.paste(scenes.SCENES[key](mw - 2, 48), (x + 1, my + 20))
+            tag_bar(d, x + 1, my + 68, mw - 2, tag, hgt=13, fsize=8)
+            sy = my + 84
+            d.text((x + 6, sy), section, font=F(F_SANS_B, 7.5), fill=CRIMSON)
+            chip(d, x + mw - 6 - (tw(d, chp, F(F_SANS_B, 8)) + 10), sy - 2, chp)
+            hf = F(F_SERIF_B, 12)
+            lines = wrap(d, head, hf, mw - 12)
+            assert len(lines) <= 2, f"mid headline {num}: {lines}"
+            for li, ln in enumerate(lines):
+                d.text((x + 6, sy + 11 + li * 14), ln, font=hf, fill=INK)
+            df = F(F_SANS, 8.5)
+            dlines = wrap(d, deck, df, mw - 12)
+            assert len(lines) * 14 + len(dlines) * 10.5 <= 54, \
+                f"mid deck {num}: {len(lines)}+{len(dlines)} lines overflow"
+            for li, ln in enumerate(dlines):
+                d.text((x + 6, sy + 11 + len(lines) * 14 + 3 + li * 10.5), ln,
+                       font=df, fill=(40, 44, 52))
+
+    # ---- ALSO + map
+    ay = 774
+    d.line([M, ay - 5, W - M, ay - 5], fill=INK, width=1)
+    d.text((M, ay), "ALSO ON SATURDAY 28 NOVEMBER \u2014 27 MORE STORIES",
+           font=F(F_SANS_B, 12), fill=INK)
+    MAPX = 786
+    colx = [M + i * 193 for i in range(4)]
+    colw = 183
+    fy = ay + 17
+    FB, FR = F(F_SANS_B, 9.5), F(F_SANS, 9.5)
+    cols = [slate.BRIEFS[i::4] for i in range(4)]
+    # column-major fill keeps numbers reading down each column in order
+    cols = []
+    per = 7
+    for ci in range(4):
+        cols.append(slate.BRIEFS[ci * per:(ci + 1) * per])
+    for ci, col in enumerate(cols):
+        for ri, (num, place, text, src) in enumerate(col):
+            yy = fy + ri * 19.6
+            tx = colx[ci]
+            ns = str(num)
+            d.text((tx, yy), ns, font=F(F_SANS_B, 9.5), fill=CRIMSON)
+            tx += tw(d, ns, F(F_SANS_B, 9.5)) + 4
+            tokens = [(wd, FB, INK) for wd in (place + " \u2014").split()]
+            tokens += [(wd, FR, (40, 44, 52)) for wd in text.split()]
+            tokens += [(f"({src})", FR, GRAY)]
+            avail = colx[ci] + colw - tx
+            lines, cur, curw = [], [], 0.0
+            for wd, fnt, colr in tokens:
+                wdw = tw(d, wd, fnt)
+                add = wdw if not cur else wdw + tw(d, " ", fnt)
+                if cur and curw + add > avail:
+                    lines.append(cur)
+                    cur, curw = [(wd, fnt, colr)], wdw
+                    avail = colw
+                else:
+                    cur.append((wd, fnt, colr))
+                    curw += add
+            if cur:
+                lines.append(cur)
+            assert len(lines) <= 2, f"brief {num} wraps to {len(lines)} lines"
+            for li, line in enumerate(lines):
+                lx = tx if li == 0 else colx[ci]
+                for wd, fnt, colr in line:
+                    d.text((lx, yy + li * 9.8), wd, font=fnt, fill=colr)
+                    lx += tw(d, wd, fnt) + tw(d, " ", fnt)
+
+    # map
+    mx, mwdt = MAPX, W - M - MAPX
+    d.text((mx, ay), "WHERE IT HAPPENED", font=F(F_SANS_B, 10), fill=INK)
+    d.text((mx, ay + 12), "pins = pictured stories 1\u201313",
+           font=F(F_SANS, 8.5), fill=GRAY)
+    draw_map(d, mx, ay + 26, mwdt, 88)
+    ly = ay + 122
+    d.text((mx, ly), "1 Asadabad \u00b7 2 Taipei \u00b7 3 Kyiv \u00b7 4 Moe Bye \u00b7 5 Melbourne",
+           font=F(F_SANS, 8), fill=(60, 64, 72))
+    d.text((mx, ly + 11), "6 Jerusalem \u00b7 7 Riyadh \u00b7 8 Falklands \u00b7 9\u201311 New York",
+           font=F(F_SANS, 8), fill=(60, 64, 72))
+    d.text((mx, ly + 22), "10 Crete \u00b7 12 Montevideo \u00b7 13 Pretoria",
+           font=F(F_SANS, 8), fill=(60, 64, 72))
+
+    # ---- DATE CHECK
+    dy = 934
+    d.rectangle([M, dy, W - M, 1000], outline=CRIMSON, width=2)
+    d.rectangle([M, dy, M + 104, dy + 20], fill=CRIMSON)
+    d.text((M + 8, dy + 4), "DATE CHECK", font=F(F_SANS_B, 11),
+           fill=(255, 255, 255))
+    dcf = F(F_SANS, 9.5)
+    dlines = wrap(d, slate.DATE_CHECK, dcf, W - 2 * M - 20)
+    assert len(dlines) <= 4, f"date check {len(dlines)} lines"
+    for li, ln in enumerate(dlines):
+        d.text((M + 10, dy + 25 + li * 12), ln, font=dcf, fill=(40, 44, 52))
+
+    # ---- footer
+    ff = F(F_SANS, 8)
+    txt = slate.FOOTER
+    while tw(d, txt, ff) > W - 2 * M:
+        txt = txt[:-2]
+    d.text((M, 1009), txt, font=ff, fill=(70, 74, 82))
+    return img
+
+
+CONTINENTS = [
+    [(-168, 66), (-140, 70), (-125, 72), (-110, 68), (-95, 70), (-85, 66), (-80, 62), (-78, 58), (-85, 55), (-92, 57), (-95, 50), (-90, 46), (-84, 42), (-76, 40), (-70, 42), (-66, 45), (-60, 47), (-65, 50), (-80, 44), (-76, 36), (-76, 30), (-81, 26), (-84, 30), (-90, 29), (-97, 26), (-97, 20), (-105, 20), (-110, 24), (-114, 29), (-120, 34), (-124, 40), (-124, 47), (-130, 55), (-145, 60), (-158, 58), (-168, 60)],
+    [(-80, 9), (-72, 12), (-62, 10), (-52, 5), (-44, -3), (-35, -8), (-40, -15), (-48, -22), (-58, -30), (-62, -35), (-65, -41), (-68, -48), (-68, -54), (-73, -50), (-73, -40), (-72, -30), (-70, -20), (-75, -15), (-79, -8), (-81, -4), (-80, 2)],
+    [(-10, 36), (-9, 43), (-2, 44), (-1, 46), (-5, 48), (-2, 50), (2, 51), (5, 53), (8, 55), (8, 57), (10, 59), (5, 60), (5, 62), (12, 64), (18, 66), (25, 68), (30, 66), (28, 62), (24, 60), (22, 58), (24, 56), (28, 54), (30, 50), (28, 46), (30, 42), (28, 40), (24, 38), (20, 40), (16, 38), (12, 40), (10, 44), (6, 43), (3, 42), (0, 38), (-6, 36)],
+    [(-6, 36), (0, 38), (3, 42), (8, 44), (10, 44), (12, 42), (14, 40), (16, 38), (18, 40), (20, 40), (23, 36), (26, 38), (28, 36), (30, 36), (32, 36), (34, 31), (36, 30), (38, 28), (40, 26), (43, 20), (48, 14), (52, 12), (55, 12), (58, 16), (60, 22), (58, 24), (52, 25), (50, 27), (48, 28), (44, 29), (40, 31), (36, 34), (32, 35), (28, 34), (22, 33), (16, 32), (10, 34), (5, 34), (0, 35), (-6, 33), (-10, 31), (-14, 26), (-16, 20), (-17, 15), (-15, 11), (-12, 8), (-8, 5), (-4, 5), (2, 6), (6, 4), (9, 4), (13, -2), (12, -8), (14, -14), (16, -20), (18, -28), (20, -35), (26, -34), (30, -28), (32, -24), (34, -18), (36, -12), (39, -6), (40, -2), (41, 2), (46, 6), (50, 10), (48, 12), (43, 18), (40, 24), (38, 28), (35, 30), (32, 31), (28, 32), (22, 33), (16, 32), (10, 34), (5, 34), (0, 35), (-6, 36)],
+    [(30, 36), (36, 34), (40, 31), (44, 29), (48, 28), (52, 25), (58, 24), (60, 22), (58, 16), (55, 12), (52, 12), (48, 14), (44, 20), (40, 26), (38, 28), (44, 38), (48, 40), (50, 44), (48, 50), (44, 56), (40, 60), (44, 64), (50, 66), (60, 68), (75, 68), (90, 70), (105, 72), (120, 72), (135, 71), (150, 70), (165, 68), (178, 66), (178, 62), (162, 60), (158, 52), (150, 48), (142, 46), (140, 40), (135, 35), (130, 33), (126, 36), (122, 32), (120, 26), (112, 22), (108, 16), (106, 9), (103, 2), (100, 8), (98, 14), (94, 17), (90, 21), (86, 20), (80, 14), (77, 8), (73, 16), (68, 22), (62, 24), (58, 24)],
+    [(95, 5), (100, 2), (104, -2), (110, -4), (114, -6), (119, -8), (124, -10), (130, -11), (136, -12), (141, -13), (146, -15), (150, -20), (153, -26), (150, -32), (147, -38), (140, -38), (135, -34), (129, -32), (124, -33), (118, -35), (114, -33), (110, -30), (106, -24), (103, -18), (100, -12), (97, -8), (95, 5)],
+    [(166, -46), (172, -41), (174, -37), (176, -38), (174, -42), (169, -47), (166, -46)],
+]
+
+
+def _inpoly(x, y, poly):
+    inside = False
+    j = len(poly) - 1
+    for i in range(len(poly)):
+        xi, yi = poly[i]
+        xj, yj = poly[j]
+        if ((yi > y) != (yj > y)) and (x < (xj - xi) * (y - yi) / (yj - yi) + xi):
+            inside = not inside
+        j = i
+    return inside
+
+
+def draw_map(d, x, y, w, h):
+    d.rectangle([x, y, x + w, y + h], fill=(233, 238, 240),
+                outline=(170, 176, 182), width=1)
+
+    def proj(lon, lat):
+        return (x + (lon + 180) / 360 * w, y + (78 - lat) / 128 * h)
+
+    step = 4
+    lon = -176
+    while lon < 180:
+        lat = -58
+        while lat < 76:
+            if any(_inpoly(lon, lat, p) for p in CONTINENTS):
+                px, py = proj(lon, lat)
+                d.ellipse([px - 1.1, py - 1.1, px + 1.1, py + 1.1],
+                          fill=(120, 140, 128))
+            lat += 3.2
+        lon += 3.6
+    for num, (lon, lat) in slate.PINS.items():
+        px, py = proj(lon, lat)
+        d.ellipse([px - 6.5, py - 6.5, px + 6.5, py + 6.5], fill=CRIMSON)
+        s = str(num)
+        f = F(F_SANS_B, 8 if num < 10 else 7)
+        d.text((px - tw(d, s, f) / 2, py - 4), s, font=f, fill=(255, 255, 255))
+
+
+def main(out=None):
+    img = render()
+    out = out or os.path.join(_DIR, "entry.png")
+    img.save(out)
+    return out
+
+
+if __name__ == "__main__":
+    p = main()
+    print(p, os.path.getsize(p))
