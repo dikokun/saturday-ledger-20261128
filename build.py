@@ -247,16 +247,17 @@ def render():
             ns = str(num)
             rcol = region_rgb[region]
             # number sits in a filled circle in its region's colour,
-            # like a small map pin, on the brief's first line
-            cy = yy + 4.2
-            d.ellipse([tx, cy - 5.5, tx + 11, cy + 5.5], fill=rcol)
-            d.text((tx + 5.5, cy), ns, font=F(F_SANS_B, 8),
+            # centred on the two-line block; both lines indent past it
+            # so the disc can never touch any text
+            cy = yy + 9.3
+            d.ellipse([tx, cy - 6.5, tx + 13, cy + 6.5], fill=rcol)
+            d.text((tx + 6.5, cy), ns, font=F(F_SANS_B, 8.5),
                    fill=(255, 255, 255), anchor="mm")
-            tx += 15
+            tx += 16
             tokens = [(wd, FB, INK) for wd in (place + " \u2014").split()]
             tokens += [(wd, FR, (40, 44, 52)) for wd in text.split()]
             tokens += [(f"({src})", FR, GRAY)]
-            avail = colx[ci] + colw - tx
+            avail = colw - 16
             lines, cur, curw = [], [], 0.0
             for wd, fnt, colr in tokens:
                 wdw = tw(d, wd, fnt)
@@ -264,7 +265,6 @@ def render():
                 if cur and curw + add > avail:
                     lines.append(cur)
                     cur, curw = [(wd, fnt, colr)], wdw
-                    avail = colw
                 else:
                     cur.append((wd, fnt, colr))
                     curw += add
@@ -272,7 +272,7 @@ def render():
                 lines.append(cur)
             assert len(lines) <= 2, f"brief {num} wraps to {len(lines)} lines"
             for li, line in enumerate(lines):
-                lx = tx if li == 0 else colx[ci]
+                lx = tx
                 for wd, fnt, colr in line:
                     d.text((lx, yy + li * 9.8), wd, font=fnt, fill=colr)
                     lx += tw(d, wd, fnt) + tw(d, " ", fnt)
