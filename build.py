@@ -99,10 +99,14 @@ def render():
     d.text((W - M - tw(d, tr, F(F_SANS_B, 10.5)), 7), tr,
            font=F(F_SANS_B, 10.5), fill=(250, 214, 90))
 
-    # ---- masthead
-    tf = F(F_SERIF, 55)
-    d.text(((W - tw(d, slate.TITLE, tf)) / 2, 33), slate.TITLE, font=tf,
-           fill=INK)
+    # ---- masthead (title sized to span the full width, margin to
+    # margin — no side gaps)
+    tsize = 55
+    while tw(d, slate.TITLE, F(F_SERIF, tsize + 1)) <= W - 2 * M:
+        tsize += 1
+    tf = F(F_SERIF, tsize)
+    assert tw(d, slate.TITLE, tf) >= W - 2 * M - 30, "title not full width"
+    d.text((M, 33 - (tsize - 55) * 0.55), slate.TITLE, font=tf, fill=INK)
     kf = F(F_SERIF_B, 14.5)
     d.text(((W - tw(d, slate.KICKER, kf)) / 2, 100), slate.KICKER, font=kf,
            fill=CRIMSON)
