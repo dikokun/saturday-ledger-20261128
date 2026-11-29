@@ -74,7 +74,7 @@ def drone(d, cx, cy, s, col=(205, 212, 228)):
 def s_kunar(w, h):
     img, d = canvas(w, h)
     sky(d, w, h, (168, 196, 224), (238, 226, 196))
-    sun(d, w * 0.82, h * 0.2, 13)
+    sun(d, w * 0.30, h * 0.18, 13)
     hills(d, w, h, 0.52, (128, 148, 128))
     hills(d, w, h, 0.66, (96, 118, 96))
     gy = h * 0.86
@@ -102,9 +102,17 @@ def s_kunar(w, h):
     d.polygon([(dx0 - 3) * SS, dy0 * SS, (dx0 + w * 0.20 + 3) * SS, dy0 * SS,
                (dx0 + w * 0.10) * SS, (dy0 - h * 0.08) * SS], fill=(96, 88, 74))
     burst(d, dx0 + w * 0.10, dy0 - h * 0.06, 11)
+    bcx, bcy = dx0 + w * 0.10, dy0 - h * 0.06
+    d.ellipse([(bcx - 6) * SS, (bcy - 6) * SS, (bcx + 6) * SS,
+               (bcy + 6) * SS], fill=(232, 110, 40))
+    for ddx, ddy, s in [(-16, 6, 3), (-9, 12, 2), (14, 9, 3), (19, 2, 2),
+                        (6, 14, 2), (-20, -2, 2)]:
+        d.rectangle([(bcx + ddx) * SS, (bcy + ddy) * SS,
+                     (bcx + ddx + s) * SS, (bcy + ddy + s) * SS],
+                    fill=(70, 60, 52))
     smoke(d, dx0 + w * 0.13, dy0 - h * 0.16, (88, 82, 84))
     # ambulance foreground
-    ax, ay = w * 0.60, gy + h * 0.02
+    ax, ay = w * 0.60, gy - h * 0.115
     d.rectangle([ax * SS, ay * SS, (ax + w * 0.30) * SS, (ay + h * 0.10) * SS],
                 fill=(246, 246, 244), outline=(150, 150, 150), width=SS)
     d.rectangle([(ax + w * 0.02) * SS, (ay - h * 0.055) * SS,
@@ -123,44 +131,141 @@ def s_kunar(w, h):
 def s_taipei(w, h):
     img, d = canvas(w, h)
     sky(d, w, h, (150, 188, 228), (240, 230, 200))
-    sun(d, w * 0.12, h * 0.18, 12)
-    hills(d, w, h, 0.60, (140, 164, 140))
+    sun(d, w * 0.10, h * 0.16, 11)
+    # soft clouds
+    for ccx, ccy, cs in [(0.30, 0.13, 1.0), (0.80, 0.09, 0.75)]:
+        for dx, dy, r in [(-0.030, 0.004, 0.020), (0.0, -0.006, 0.027),
+                          (0.032, 0.003, 0.019)]:
+            d.ellipse([((ccx + dx * cs - r * cs) * w) * SS,
+                       ((ccy + dy - r * cs * 0.55) * h) * SS,
+                       ((ccx + dx * cs + r * cs) * w) * SS,
+                       ((ccy + dy + r * cs * 0.55) * h) * SS],
+                      fill=(250, 248, 242))
+    hills(d, w, h, 0.62, (146, 168, 144))
     gy = h * 0.88
-    d.rectangle([0, gy * SS, w * SS, h * SS], fill=(196, 188, 168))
-    # skyline
-    for x, bw, bh, c in [(0.03, 0.10, 0.34, (104, 122, 148)),
-                         (0.16, 0.08, 0.26, (122, 138, 160)),
-                         (0.68, 0.09, 0.30, (110, 128, 152)),
-                         (0.80, 0.11, 0.38, (96, 116, 144)),
-                         (0.93, 0.06, 0.24, (122, 138, 160))]:
-        tower_block(d, w * x, gy - h * bh, w * bw, h * bh, c)
-    # Taipei 101: stacked tiers + spire
-    cx = w * 0.52
-    base = gy
-    tierw = w * 0.085
-    for i in range(5):
-        th = h * 0.075
-        tw_ = tierw * (1 - i * 0.07)
-        d.rectangle([(cx - tw_ / 2) * SS, (base - th * (i + 1)) * SS,
-                     (cx + tw_ / 2) * SS, (base - th * i) * SS],
-                    fill=(88, 128, 116), outline=(60, 92, 84), width=SS)
-    d.line([cx * SS, (base - h * 0.375) * SS, cx * SS, (base - h * 0.52) * SS],
-           fill=(60, 92, 84), width=SS * 2)
-    # ballot box foreground with check slip
-    bx, by, bw, bh = w * 0.08, gy - h * 0.02, w * 0.30, h * 0.16
+    d.rectangle([0, gy * SS, w * SS, h * SS], fill=(198, 190, 170))
+    d.line([0, gy * SS, w * SS, gy * SS], fill=(172, 162, 140), width=SS)
+    # back skyline (pale, no windows) then front skyline (lit windows)
+    for x, bw, bh in [(0.00, 0.09, 0.30), (0.10, 0.07, 0.22),
+                      (0.30, 0.08, 0.26), (0.66, 0.07, 0.24),
+                      (0.88, 0.08, 0.28)]:
+        d.rectangle([(w * x) * SS, (gy - h * bh) * SS,
+                     (w * (x + bw)) * SS, gy * SS], fill=(170, 182, 198))
+    for x, bw, bh, c in [(0.02, 0.10, 0.38, (100, 120, 146)),
+                         (0.14, 0.075, 0.28, (112, 130, 154)),
+                         (0.70, 0.085, 0.34, (104, 124, 150)),
+                         (0.81, 0.105, 0.44, (94, 114, 142)),
+                         (0.935, 0.06, 0.30, (112, 130, 154))]:
+        tower_block(d, w * x, gy - h * bh, w * bw, h * bh, c,
+                    win=(250, 224, 150))
+    # Taipei 101: six flaring tiers, glass with a shaded right face, a
+    # gold medallion, then the crown and spire -- the landmark, drawn
+    # large at the centre (owner: hero 2's picture was not good enough;
+    # the first 101 was a small plain stack)
+    cx = w * 0.545
+    tier_h = h * 0.108
+    top_y = gy
+    for i in range(6):
+        wb = w * 0.118 * (1 - i * 0.055)
+        wt = wb * 1.14
+        y1 = gy - tier_h * i
+        y0 = y1 - tier_h
+        d.polygon([((cx - wb / 2) * SS, y1 * SS), ((cx + wb / 2) * SS, y1 * SS),
+                   ((cx + wt / 2) * SS, y0 * SS), ((cx - wt / 2) * SS, y0 * SS)],
+                  fill=(94, 134, 120))
+        d.polygon([((cx + wb * 0.14) * SS, y1 * SS), ((cx + wb / 2) * SS, y1 * SS),
+                   ((cx + wt / 2) * SS, y0 * SS), ((cx + wt * 0.14) * SS, y0 * SS)],
+                  fill=(76, 114, 100))
+        d.line([((cx - wt / 2) * SS, y0 * SS), ((cx + wt / 2) * SS, y0 * SS)],
+               fill=(58, 88, 76), width=SS)
+        top_y = y0
+    d.ellipse([((cx - w * 0.016) * SS, (gy - tier_h * 3.65) * SS),
+               ((cx + w * 0.016) * SS, (gy - tier_h * 2.95) * SS)],
+              fill=(216, 176, 84), outline=(150, 118, 44), width=SS)
+    d.rectangle([((cx - w * 0.020) * SS, (top_y - h * 0.055) * SS),
+                 ((cx + w * 0.020) * SS, top_y * SS)], fill=(76, 114, 100))
+    d.polygon([((cx - w * 0.020) * SS, (top_y - h * 0.055) * SS),
+               ((cx + w * 0.020) * SS, (top_y - h * 0.055) * SS),
+               (cx * SS, (top_y - h * 0.115) * SS)], fill=(58, 88, 76))
+    d.line([cx * SS, (top_y - h * 0.115) * SS, cx * SS,
+            (top_y - h * 0.185) * SS], fill=(58, 88, 76), width=SS * 2)
+    d.ellipse([((cx - 2.4) * SS, (top_y - h * 0.205) * SS),
+               ((cx + 2.4) * SS, (top_y - h * 0.205 + 4.8) * SS)],
+              fill=(216, 176, 84))
+    # the contest: a blue KMT flag and a green DPP flag flank the tower,
+    # both flying the same way in the same wind
+    for fx, fcol in [(w * 0.415, (36, 78, 160)), (w * 0.685, (30, 140, 76))]:
+        top = gy - h * 0.60
+        d.line([fx * SS, gy * SS, fx * SS, top * SS], fill=(66, 66, 70),
+               width=SS * 2)
+        d.polygon([fx * SS, top * SS,
+                   (fx + w * 0.098) * SS, (top + h * 0.028) * SS,
+                   (fx + w * 0.104) * SS, (top + h * 0.088) * SS,
+                   (fx + w * 0.098) * SS, (top + h * 0.148) * SS,
+                   fx * SS, (top + h * 0.176) * SS], fill=fcol)
+    # ballot box foreground: crimson, lit top face, slot, check slip
+    bx, by, bw, bh = w * 0.05, gy - h * 0.21, w * 0.28, h * 0.21
+    d.ellipse([((bx - w * 0.012) * SS, (gy - 2.5) * SS),
+               ((bx + bw + w * 0.012) * SS, (gy + 2.5) * SS)],
+              fill=(178, 168, 148))
     d.rectangle([bx * SS, by * SS, (bx + bw) * SS, (by + bh) * SS],
                 fill=(176, 42, 48))
-    d.rectangle([(bx + bw * 0.12) * SS, (by - h * 0.10) * SS,
-                 (bx + bw * 0.88) * SS, by * SS], fill=(248, 246, 238),
+    d.rectangle([bx * SS, by * SS, (bx + bw) * SS, (by + h * 0.035) * SS],
+                fill=(198, 62, 68))
+    d.rectangle([((bx + bw * 0.30) * SS, (by + h * 0.012) * SS),
+                 ((bx + bw * 0.70) * SS, (by + h * 0.026) * SS)],
+                fill=(110, 22, 28))
+    d.rectangle([((bx + bw * 0.10) * SS, (by - h * 0.115) * SS),
+                 ((bx + bw * 0.56) * SS, by * SS)], fill=(248, 246, 238),
                 outline=(160, 160, 160), width=SS)
-    d.line([(bx + bw * 0.30) * SS, (by - h * 0.055) * SS,
-            (bx + bw * 0.46) * SS, (by - h * 0.015) * SS], fill=(30, 122, 62),
-           width=SS * 3)
-    d.line([(bx + bw * 0.46) * SS, (by - h * 0.015) * SS,
-            (bx + bw * 0.74) * SS, (by - h * 0.095) * SS], fill=(30, 122, 62),
-           width=SS * 3)
-    d.text(((bx + bw * 0.30) * SS, (by + bh * 0.28) * SS), "", fill=(255, 255, 255))
-    # bunting: blue and green flags
+    d.line([((bx + bw * 0.17) * SS, (by - h * 0.058) * SS),
+            ((bx + bw * 0.29) * SS, (by - h * 0.018) * SS)],
+           fill=(30, 122, 62), width=SS * 3)
+    d.line([((bx + bw * 0.29) * SS, (by - h * 0.018) * SS),
+            ((bx + bw * 0.50) * SS, (by - h * 0.100) * SS)],
+           fill=(30, 122, 62), width=SS * 3)
+    # the referendum card in front of the box: a bold atom at reading
+    # size -- the nuclear referendum is the story's second half
+    import math
+    rx0, ry0 = w * 0.235, gy - h * 0.46
+    d.rectangle([rx0 * SS, ry0 * SS, (rx0 + w * 0.165) * SS,
+                 (ry0 + h * 0.46) * SS], fill=(248, 246, 238),
+                outline=(150, 150, 150), width=SS)
+    acx, acy = rx0 + w * 0.0825, ry0 + h * 0.23
+    for ang in (0, 60, 120):
+        pts = []
+        for k in range(37):
+            t = 2 * math.pi * k / 36
+            ex, ey = w * 0.072 * math.cos(t), h * 0.082 * math.sin(t)
+            a = math.radians(ang)
+            pts.append(((acx + ex * math.cos(a) - ey * math.sin(a)) * SS,
+                        (acy + ex * math.sin(a) + ey * math.cos(a)) * SS))
+        d.line(pts, fill=(52, 56, 64), width=int(SS * 2.2))
+        et = 2 * math.pi * (0.13 + ang / 360.0)
+        ex, ey = w * 0.072 * math.cos(et), h * 0.082 * math.sin(et)
+        a = math.radians(ang)
+        epx = acx + ex * math.cos(a) - ey * math.sin(a)
+        epy = acy + ex * math.sin(a) + ey * math.cos(a)
+        d.ellipse([((epx - 2.6) * SS, (epy - 2.6) * SS),
+                   ((epx + 2.6) * SS, (epy + 2.6) * SS)], fill=(52, 56, 64))
+    d.ellipse([((acx - 4.5) * SS, (acy - 4.5) * SS), ((acx + 4.5) * SS,
+               (acy + 4.5) * SS)], fill=(52, 56, 64))
+    # voters: one approaching the box at the far left, two queueing by
+    # the tower (the first pass put one in front of the atom card,
+    # clipping the atom's orbits with its head)
+    for vx, vcol, s in [(w * 0.030, (120, 120, 128), 1.0),
+                        (w * 0.640, (36, 78, 160), 0.92),
+                        (w * 0.664, (30, 140, 76), 0.84)]:
+        d.ellipse([((vx - 4.4 * s) * SS, (gy - h * 0.008) * SS),
+                   ((vx + 4.4 * s) * SS, (gy + h * 0.008) * SS)],
+                  fill=(178, 168, 148))
+        d.ellipse([((vx - 4.2 * s) * SS, (gy - h * 0.245 * s) * SS),
+                   ((vx + 4.2 * s) * SS, (gy - h * 0.245 * s + 8.4 * s) * SS)],
+                  fill=(222, 184, 148))
+        d.polygon([((vx - 6 * s) * SS, gy * SS), ((vx + 6 * s) * SS, gy * SS),
+                   ((vx + 4 * s) * SS, (gy - h * 0.165 * s) * SS),
+                   ((vx - 4 * s) * SS, (gy - h * 0.165 * s) * SS)], fill=vcol)
+    # bunting across the top right, alternating party colours
     for i, col in enumerate([(36, 78, 160), (30, 140, 76)] * 4):
         fx = w * (0.60 + i * 0.045)
         d.polygon([(fx) * SS, (h * 0.06) * SS, (fx + w * 0.035) * SS,
@@ -169,7 +274,6 @@ def s_taipei(w, h):
     d.line([w * 0.595 * SS, h * 0.055 * SS, w * 0.975 * SS, h * 0.055 * SS],
            fill=(90, 90, 90), width=SS)
     return img.resize((w, h), Image.LANCZOS)
-
 
 def s_kyiv(w, h):
     img, d = canvas(w, h)
@@ -316,17 +420,28 @@ def s_jerusalem(w, h):
                      (w * px + w * 0.055) * SS, gy * SS], fill=col)
         d.ellipse([(w * px - 6) * SS, (gy - h * 0.30) * SS,
                    (w * px + 6) * SS, (gy - h * 0.215) * SS], fill=(232, 198, 164))
+    # rotation arrows: a TRUE circle (the first pass drew a squashed
+    # ellipse with upright triangle heads bolted on -- owner: "melingkar
+    # gak rapih"); heads are computed on the circle's tangent so each
+    # one sits on its arc and points along the rotation
     import math
-    acx, acy, ar = w * 0.71, gy - h * 0.42, w * 0.085
-    for a0 in (200, 20):
-        d.arc([(acx - ar) * SS, (acy - ar * 0.62) * SS, (acx + ar) * SS,
-               (acy + ar * 0.62) * SS], a0, a0 + 130, fill=(150, 44, 48),
+    acx, acy, ar = w * 0.71, gy - h * 0.44, w * 0.072
+    for a0 in (140, 320):
+        d.arc([(acx - ar) * SS, (acy - ar) * SS, (acx + ar) * SS,
+               (acy + ar) * SS], a0, a0 + 140, fill=(150, 44, 48),
               width=SS * 3)
-    for ang in (330, 150):
-        x = acx + ar * math.cos(math.radians(ang))
-        y = acy + ar * 0.62 * math.sin(math.radians(ang))
-        d.polygon([((x - 6) * SS, y * SS), ((x + 6) * SS, y * SS),
-                   (x * SS, (y - 8) * SS)], fill=(150, 44, 48))
+    for end in (280, 100):
+        t = math.radians(end)
+        ex, ey = acx + ar * math.cos(t), acy + ar * math.sin(t)
+        tx, ty = -math.sin(t), math.cos(t)
+        nx, ny = math.cos(t), math.sin(t)
+        tip = (ex + tx * w * 0.030, ey + ty * w * 0.030)
+        b1 = (ex - tx * w * 0.006 + nx * w * 0.020,
+              ey - ty * w * 0.006 + ny * w * 0.020)
+        b2 = (ex - tx * w * 0.006 - nx * w * 0.020,
+              ey - ty * w * 0.006 - ny * w * 0.020)
+        d.polygon([(tip[0] * SS, tip[1] * SS), (b1[0] * SS, b1[1] * SS),
+                   (b2[0] * SS, b2[1] * SS)], fill=(150, 44, 48))
     return img.resize((w, h), Image.LANCZOS)
 
 

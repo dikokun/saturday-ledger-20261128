@@ -8,8 +8,8 @@
 # region total corrected 10 -> 9. Saturday 28 November 2026 only; other
 # days' stories are named in DATE_CHECK as exclusions, never as the day's.
 
-TOP_LEFT = "THE SATURDAY LEDGER \u2014 THE WORLD IN ONE DAY"
-TOP_RIGHT = "40 STORIES \u00b7 9 REGIONS \u00b7 ALL FROM SATURDAY 28 NOVEMBER 2026"
+TOP_LEFT = "THE SATURDAY WORLD \u2014 THE WORLD IN ONE DAY"
+TOP_RIGHT = "40 STORIES \u00b7 9 REGIONS \u00b7 21 FIELDS \u00b7 ALL FROM SATURDAY 28 NOVEMBER 2026"
 TITLE = "Saturday 28 November 2026"
 KICKER = ("A blast beside an Afghan school kills 10 \u00b7 Taiwan and Victoria vote "
           "\u00b7 Russia claims 1,246 drones downed")
@@ -37,22 +37,22 @@ TIMELINE = [("05:30", "Kunar depot blast"), ("06:19", "Drones hit Kyiv"),
 HEROES = [
     ("kunar", 1, "KUNAR, AFGHANISTAN", "OFFICIAL", "10 DEAD \u00b7 110 HURT",
      "S. & C. ASIA \u00b7 DISASTER", "Blast Beside a School Kills 10",
-     "A mining-explosives depot blew up beside a primary and middle school "
-     "in Asadabad. Officials blame negligence at the depot; most of the 110 "
-     "hurt are children.",
-     "Interior Ministry \u00b7 AP, Reuters"),
+     "A mining-explosives depot blew up beside a school in Asadabad. "
+     "Officials blame negligence; most of the 110 hurt are children.",
+     "Interior Ministry \u00b7 AP, Reuters",
+     "Children are most of the dead and the hurt."),
     ("taipei", 2, "TAIPEI, TAIWAN", "OFFICIAL", "KMT 11 \u00b7 DPP 10 \u00b7 IND. 1",
      "EAST ASIA \u00b7 ELECTION", "KMT Holds Taipei as DPP Doubles",
-     "Chiang Wan-an is re-elected Taipei mayor with 53.7%. The DPP takes 10 "
-     "of 22 cities and counties, up from five, and flips Taichung. "
-     "The nuclear referendum passes.",
-     "Election Commission \u00b7 CNA, AP"),
+     "Chiang Wan-an is re-elected Taipei mayor with 53.7%; the DPP takes "
+     "10 of 22 cities and counties, up from five.",
+     "Election Commission \u00b7 CNA, AP",
+     "The nuclear-free era ends by referendum."),
     ("kyiv", 3, "KYIV, UKRAINE", "CLAIM", "1,246 DOWNED \u2014 MOSCOW'S CLAIM",
      "EUROPE \u00b7 WAR", "Russia Claims 1,246 Drones Downed",
      "Moscow calls it a near-record night; the figure is unverified. Kyiv "
-     "says it stopped 141 of 162 incoming drones; at least 10 civilians "
-     "were reported killed.",
-     "Defence ministries \u00b7 AP, Reuters"),
+     "says it stopped 141 of 162 incoming drones.",
+     "Defence ministries \u00b7 AP, Reuters",
+     "At least 10 civilians were reported killed."),
 ]
 
 MIDS = [
@@ -60,7 +60,7 @@ MIDS = [
      "SE ASIA \u00b7 WAR", "Air Strike Hits a Wedding",
      "Rescuers count 21 dead, five of them children, at a Moe Bye wedding; "
      "35+ hurt.",
-     "Rescuers \u00b7 AFP, BBC"),
+     "AFP, BBC"),
     ("melbourne", 5, "MELBOURNE, AUSTRALIA", "CONFIRMED", "WILSON, 51ST PREMIER",
      "OCEANIA \u00b7 ELECTION", "Labor Swept Out After 12 Years",
      "Coalition landslide: Jess Wilson, 36, becomes premier; Carroll "
@@ -100,12 +100,12 @@ MIDS = [
      "AMERICAS \u00b7 SPORT", "Palmeiras Win the Libertadores",
      "Sosa scores as Palmeiras beat Estudiantes in the final in "
      "Montevideo.",
-     "Flashscore \u00b7 CONMEBOL"),
+     "CONMEBOL"),
     ("pretoria", 13, "PRETORIA, SOUTH AFRICA", "OFFICIAL", "STATE FUNERAL",
      "AFRICA \u00b7 MEMORIAL", "South Africa Buries Mlambo-Ngcuka",
      "A state funeral honours the country's first woman deputy "
      "president.",
-     "The Presidency \u00b7 SABC"),
+     "SABC"),
 ]
 
 # ALSO briefs: (number, place lead, full explanation, source)
@@ -139,17 +139,15 @@ BRIEFS = [
     (40, "Space", "telescope imaged a black-hole jet bending toward Earth.", "Phys.org", "WORLD"),
 ]
 
-DATE_CHECK = ("Every story on this page happened, or was first reported, on "
+DATE_CHECK = ("Every story here happened, or was first reported, on "
               "Saturday 28 November 2026. Left out as other days' news: the "
-              "Magway school strike, Myanmar (Thu 26) \u00b7 two MSF guards "
-              "killed in Gaza (Fri 27) \u00b7 Uganda's Ebola vaccine trial "
+              "Magway school strike (Thu 26) \u00b7 MSF guards "
+              "killed in Gaza (Fri 27) \u00b7 Uganda's Ebola trial "
               "(Fri 27) \u00b7 Kenya's cult verdict (Fri 27) \u00b7 London's "
               "energy-cap rise (Wed 25) \u00b7 Tokyo's birth figures (4 Nov) "
-              "\u00b7 S&P's France outlook cut (Fri 27) \u00b7 Spain's election "
-              "and the Davis Cup final (Sun 29). Also checked: the Nizhyn "
-              "factory strike was Friday's \u2014 only its toll was confirmed "
-              "Saturday, so it is not counted as a Saturday strike. Markets "
-              "were closed on Saturday: no closing prices are shown.")
+              "\u00b7 S&P's France outlook cut (Fri 27) \u00b7 Hormuz statements, Tehran (10\u201324 Nov) \u00b7 Tabasco's Pemex "
+              "platforms (no source found) \u00b7 Spain's election + Davis Cup final (Sun 29). Also checked: Nizhyn \u2014 toll confirmed Saturday, strike was Friday's. Markets "
+              "were closed: no closing prices shown.")
 
 FOOTER = ("HOW SURE \u2014 OFFICIAL: an authority's own word or count \u00b7 "
           "CONFIRMED: a wire or two sources \u00b7 REPORTED: one named "
